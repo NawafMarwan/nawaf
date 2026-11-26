@@ -186,6 +186,12 @@ button{cursor:pointer;border:0;background:none}
 .edge.right{background:linear-gradient(270deg,var(--t2),var(--t2d));clip-path:polygon(100% 0,100% 100%,50% 50%)}
 .edge.left{background:linear-gradient(90deg,var(--t2),var(--t2d));clip-path:polygon(0 0,0 100%,50% 50%)}
 .board{position:absolute;background:var(--stroke)}
+/* حلقة الحافة: سداسيات بلون الفريق تحيط باللوح وتملأ فراغات التعرّج، فتصبح كل خلية في الصف/العمود الطرفي ملامسة للحافة فعلًا */
+.rim{position:absolute;pointer-events:none;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--stroke)}
+.rim i{position:absolute;inset:0;clip-path:inherit;transform:scale(.9)}
+.rim.e1 i{background:linear-gradient(180deg,var(--t1),var(--t1d))}
+.rim.e2 i{background:linear-gradient(180deg,var(--t2),var(--t2d))}
+.rim.e0{display:none}
 .cell{
   position:absolute;cursor:pointer;
   clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
@@ -501,6 +507,16 @@ function newBoard(){
     board.appendChild(el);
     (S.cells[r] ||= [])[c] = el;
   }
+  S.rims = [];
+  for (let r=-1;r<=n;r++) for (let c=-1;c<=n;c++) {
+    const inR = r>=0 && r<n, inC = c>=0 && c<n;
+    if (inR && inC) continue;
+    const el = document.createElement('div');
+    el.className = 'rim ' + (inC ? 'e1' : inR ? 'e2' : 'e0');
+    el.innerHTML = '<i></i>';
+    board.appendChild(el);
+    S.rims.push([r,c,el]);
+  }
   $('#sc1n').textContent = S.teams[1].name;
   $('#sc2n').textContent = S.teams[2].name;
   const c1 = COLORS[S.teams[1].color].c, c2 = COLORS[S.teams[2].color].c;
@@ -520,7 +536,7 @@ function layout(){
   const n = S.n; if (!S.cells.length) return;
   const aw = stage.clientWidth, ah = stage.clientHeight;
   if (!aw || !ah) return;
-  const PAD = .34; // سماكة الإطار الملوّن بوحدة عرض الخلية
+  const PAD = .5; // سماكة الإطار الملوّن بوحدة عرض الخلية
   const wf = .75*(n-1) + 1 + 2*PAD;
   const hf = SQ3*(n + .5) + 2*PAD;
   const w = Math.max(10, Math.min(aw / wf, ah / hf));
@@ -537,6 +553,11 @@ function layout(){
     const x = BW - w - c*.75*w;
     const y = r*h + (c & 1 ? h/2 : 0);
     el.style.cssText = `left:${x - ov/2}px;top:${y - ov/2}px;width:${w + ov}px;height:${h + ov}px;font-size:${fs}px`;
+  }
+  for (const [r,c,el] of S.rims) {
+    const x = BW - w - c*.75*w;
+    const y = r*h + ((c % 2 + 2) % 2 ? h/2 : 0);
+    el.style.cssText = `left:${x - ov/2}px;top:${y - ov/2}px;width:${w + ov}px;height:${h + ov}px`;
   }
 }
 new ResizeObserver(layout).observe(stage);

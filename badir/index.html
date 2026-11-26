@@ -57,15 +57,17 @@ button{cursor:pointer;border:0;background:none}
 
 /* ===== العنوان ===== */
 .logo{
-  font-weight:900;line-height:1.05;letter-spacing:0;
-  background:linear-gradient(100deg,var(--brand1) 0%,var(--brand2) 45%,var(--brand3) 70%,var(--brand1) 100%);
+  /* line-height واسع + padding حتى لا يُقصّ تدرّج الحروف العربية (الكسرة والتشكيل) */
+  font-weight:900;line-height:1.5;padding:.12em .1em .18em;margin:-.22em 0 -.28em;letter-spacing:0;
+  background:linear-gradient(100deg,#ffffff 0%,#f5d0fe 22%,#f0abfc 40%,#ffffff 55%,#e9d5ff 75%,#ffffff 100%);
   background-size:200% 100%;
   -webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:.012em rgba(255,255,255,.35);
   animation:shine 6s linear infinite;
-  filter:drop-shadow(0 4px 18px rgba(232,121,249,.35));
+  filter:drop-shadow(0 .04em 0 #5b1a8a) drop-shadow(0 .08em 0 #3b0f63) drop-shadow(0 0 .25em rgba(232,121,249,.55));
 }
 @keyframes shine{to{background-position:-200% 0}}
-.tag{color:var(--muted);font-weight:700}
+.tag{color:#d9d0f5;font-weight:700}
 
 /* ===== شاشة الإعداد ===== */
 #setup{align-items:center;justify-content:center;padding:16px}
@@ -79,7 +81,7 @@ button{cursor:pointer;border:0;background:none}
   transform-origin:center center;
   text-align:center;
 }
-.setup-card .logo{font-size:84px}
+.setup-card .logo{font-size:96px}
 .setup-card .tag{font-size:18px;margin-top:2px;margin-bottom:20px}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .team-box{
@@ -123,8 +125,8 @@ button{cursor:pointer;border:0;background:none}
 #game{
   flex-direction:column;padding:10px 14px 10px;gap:8px;
 }
-.g-head{display:flex;align-items:center;justify-content:center;min-height:52px;padding-inline:150px;flex:none}
-.g-head .logo{font-size:clamp(30px,5.2vh,50px)}
+.g-head{display:flex;align-items:center;justify-content:center;min-height:60px;padding-inline:150px;flex:none}
+.g-head .logo{font-size:clamp(34px,6.2vh,58px)}
 .g-head .tag{font-size:clamp(12px,1.8vh,16px);margin-inline-start:12px}
 .g-body{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px}
 .scores{display:flex;gap:10px;justify-content:center}

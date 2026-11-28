@@ -339,6 +339,62 @@ button{cursor:pointer;border:0;background:none}
 .qnext .btn.primary{flex:2;font-size:clamp(16px,2.3vh,20px)}
 .qempty{font-size:clamp(18px,3vh,26px);font-weight:800;color:var(--muted)}
 
+/* ===== غرفة المسابقة (ربط جوال المقدّم) ===== */
+.room-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:800;font-size:clamp(13px,1.9vh,15px);
+  background:rgba(255,255,255,.07);border:1px solid var(--panel-b);white-space:nowrap}
+.room-chip b{font-size:1.35em;letter-spacing:.18em;direction:ltr;font-family:inherit}
+.room-chip .dot{width:9px;height:9px;border-radius:50%;background:#8b8aa3;flex:none}
+.room-chip.on .dot{background:#4ade80;box-shadow:0 0 10px #4ade80}
+.room-chip.err .dot{background:#f59e0b}
+.btn-alt{margin-top:10px;width:100%;padding:11px;border-radius:16px;font-size:16px;font-weight:800;
+  background:rgba(255,255,255,.07);border:1px solid var(--panel-b);transition:background .2s}
+.btn-alt:hover{background:rgba(255,255,255,.14)}
+
+#presenter{flex-direction:column;align-items:center;padding:12px 12px 14px;gap:10px;overflow:hidden}
+.pr-wrap{width:min(560px,100%);height:100%;display:flex;flex-direction:column;gap:10px;min-height:0}
+.pr-top{display:flex;align-items:center;gap:10px;flex:none}
+.pr-top .logo{font-size:30px}
+.pr-top .room-chip{margin-inline-start:auto}
+.pr-card{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid var(--panel-b);border-radius:22px;padding:16px}
+.pr-join{margin:auto 0;text-align:center}
+.pr-join h2{font-size:22px;font-weight:900;margin-bottom:4px}
+.pr-join p{color:var(--muted);font-weight:600;font-size:14px}
+.pr-code{width:100%;margin:16px 0 10px;padding:12px;border-radius:16px;text-align:center;direction:ltr;
+  font-size:34px;font-weight:900;letter-spacing:.35em;text-transform:uppercase;
+  background:rgba(255,255,255,.08);border:1px solid var(--panel-b);outline:none}
+.pr-code:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(232,121,249,.25)}
+.pr-msg{min-height:22px;font-weight:700;font-size:14px;color:var(--brand3)}
+.pr-live{display:none;flex-direction:column;gap:10px;flex:1;min-height:0}
+.pr-live.on{display:flex}
+.pr-scores{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.pr-sc{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--panel-b);min-width:0}
+.pr-sc i{width:12px;height:12px;border-radius:50%;background:var(--tc);flex:none}
+.pr-sc span{flex:1;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-sc b{font-size:20px;font-weight:900;color:var(--tc)}
+.pr-q{flex:none}
+.pr-q .row{display:flex;align-items:center;gap:10px}
+.pr-q .qhex{width:52px;font-size:28px}
+.pr-q .meta{flex:1;font-weight:800}
+.pr-q .meta small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.pr-t{font-size:30px;font-weight:900;min-width:56px;text-align:center;border-radius:14px;padding:2px 8px;background:rgba(255,255,255,.07);cursor:pointer}
+.pr-t.warn{color:var(--brand3)} .pr-t.crit{background:rgba(244,114,182,.25)}
+.pr-qtext{font-size:19px;font-weight:800;line-height:1.6;margin:12px 0 10px}
+.pr-ans{padding:10px 14px;border-radius:16px;background:linear-gradient(135deg,rgba(167,139,250,.22),rgba(232,121,249,.22));border:1px solid rgba(232,121,249,.5)}
+.pr-ans small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.pr-ans b{font-size:26px;font-weight:900}
+.pr-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.pr-acts .qok{font-size:15px;padding:12px 8px}
+.pr-acts .qno{font-size:15px;padding:10px}
+.pr-tools{display:flex;gap:8px;margin-top:8px}
+.pr-tools .btn{flex:1;font-size:14px;padding:9px}
+.pr-verdict{margin-top:10px;text-align:center;font-weight:900}
+.pr-idle{text-align:center;font-weight:800;color:var(--muted)}
+.pr-board{flex:1;min-height:120px;position:relative}
+.pr-board .mini{position:absolute;background:var(--stroke)}
+.mini .cell{cursor:pointer}
+.mini .cell.ask{background:#fff}
+.pr-hint{flex:none;text-align:center;color:var(--muted);font-size:12px;font-weight:700}
+
 /* ===== النوافذ ===== */
 .modal{
   position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;
@@ -429,6 +485,36 @@ button{cursor:pointer;border:0;background:none}
     </div>
 
     <button class="btn-main" id="startBtn">ابدأ اللعبة</button>
+    <button class="btn-alt" id="presenterBtn">📱 دخول مقدّم المسابقة (من الجوال)</button>
+  </div>
+</section>
+
+<!-- صفحة مقدّم المسابقة -->
+<section id="presenter" class="screen">
+  <div class="pr-wrap">
+    <div class="pr-top">
+      <div class="logo">بادِر</div>
+      <div class="room-chip" id="prChip"><span class="dot"></span><span id="prChipTxt">غير متصل</span></div>
+    </div>
+
+    <div class="pr-card pr-join" id="prJoin">
+      <h2>مقدّم المسابقة</h2>
+      <p>اكتب رمز الغرفة الظاهر أسفل شاشة المسابقة</p>
+      <input class="pr-code" id="prCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      <div class="pr-msg" id="prMsg"></div>
+      <button class="btn-main" id="prGo">اتصال</button>
+      <button class="btn-alt" id="prExit">رجوع</button>
+    </div>
+
+    <div class="pr-live" id="prLive">
+      <div class="pr-scores">
+        <div class="pr-sc" id="prS1"><i></i><span></span><b>0</b></div>
+        <div class="pr-sc" id="prS2"><i></i><span></span><b>0</b></div>
+      </div>
+      <div class="pr-card pr-q" id="prQ"></div>
+      <div class="pr-board" id="prBoard"><div class="mini" id="prMini"></div></div>
+      <div class="pr-hint">اضغط الحرف الذي اختاره الفريق ليظهر سؤاله على الشاشة</div>
+    </div>
   </div>
 </section>
 
@@ -466,6 +552,7 @@ button{cursor:pointer;border:0;background:none}
         <span id="qCtaTxt">اختر حرفًا من اللوح لعرض سؤاله</span>
       </div>
       <button class="edit-btn" id="editBtn" title="تبديل ألوان الخلايا يدويًا">✎ تعديل يدوي</button>
+      <div class="room-chip" id="roomChip" title="رمز ربط جوال مقدّم المسابقة"><span class="dot"></span><span>📱 الغرفة</span><b id="roomCode">····</b></div>
     </div>
     <div class="g-hint" id="hint"></div>
   </div>
@@ -638,7 +725,7 @@ $('#startBtn').onclick = () => {
   S.teams[1].name = $('#name1').value.trim() || 'الأذكياء';
   S.teams[2].name = $('#name2').value.trim() || 'الأقوياء';
   $('#name1').value = S.teams[1].name; $('#name2').value = S.teams[2].name;
-  show('game'); newBoard();
+  show('game'); newBoard(); startRoom();
 };
 document.querySelectorAll('#setup input').forEach(i =>
   i.addEventListener('keydown', e => { if (e.key === 'Enter') $('#startBtn').click(); }));
@@ -1029,6 +1116,257 @@ addEventListener('keydown', e => {
   } else if (open && rev && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#qNext').click(); }
   if (open && e.key === 'Escape') backToBoard();
 });
+
+
+/* ================= غرفة المسابقة: ربط جوال المقدّم بالشاشة (WebRTC عبر PeerJS) ================= */
+const PEER_SRC = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+const ROOM_PREFIX = 'badir-room-';
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+function peerOpts(){
+  const m = new URLSearchParams(location.search).get('peer');   // للاختبار فقط: ?peer=host:port
+  if (!m) return { debug:0 };
+  const [host, port] = m.split(':');
+  return { host, port:+port||9000, path:'/', secure:false, debug:0 };
+}
+let peerLib = null;
+function loadPeer(){
+  if (window.Peer) return Promise.resolve();
+  if (peerLib) return peerLib;
+  peerLib = new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = PEER_SRC; sc.async = true;
+    sc.onload = ok; sc.onerror = () => { peerLib = null; no(new Error('lib')); };
+    document.head.appendChild(sc);
+  });
+  return peerLib;
+}
+function newCode(){ let c=''; for (let i=0;i<4;i++) c += CODE_ABC[Math.random()*CODE_ABC.length|0]; return c; }
+
+/* ---------- جهة الشاشة ---------- */
+const Room = { peer:null, code:'', conn:null, last:'', timer:0, rt:0, tries:0 };
+function setRoomChip(state, txt){
+  const ch = $('#roomChip');
+  ch.classList.toggle('on', state === 'on'); ch.classList.toggle('err', state === 'err');
+  if (txt) ch.title = txt;
+}
+function startRoom(){
+  if (Room.peer && !Room.peer.destroyed) return;
+  let code = '';
+  try { code = sessionStorage.getItem('badir.room') || ''; } catch(e){}
+  if (!/^[A-Z]{4}$/.test(code)) code = newCode();
+  $('#roomCode').textContent = '····';
+  loadPeer().then(() => openRoom(code)).catch(() => { $('#roomCode').textContent = '—'; setRoomChip('err','تعذّر تحميل أداة الربط (تحتاج إنترنت)'); });
+}
+function openRoom(code){
+  const peer = new Peer(ROOM_PREFIX + code, peerOpts());
+  Room.peer = peer;
+  peer.on('open', () => {
+    Room.code = code; $('#roomCode').textContent = code;
+    try { sessionStorage.setItem('badir.room', code); } catch(e){}
+    setRoomChip(Room.conn && Room.conn.open ? 'on' : '', 'رمز ربط جوال مقدّم المسابقة');
+  });
+  peer.on('connection', conn => {
+    if (Room.conn && Room.conn !== conn) { try { Room.conn.close(); } catch(e){} }
+    Room.conn = conn;
+    conn.on('open', () => { setRoomChip('on','المقدّم متصل'); Room.last = ''; pushState(); });
+    conn.on('data', onCmd);
+    conn.on('close', () => { if (Room.conn === conn) { Room.conn = null; setRoomChip('', 'انقطع اتصال المقدّم'); } });
+    conn.on('error', () => {});
+  });
+  peer.on('disconnected', () => { setRoomChip('err','إعادة الاتصال…'); clearTimeout(Room.rt); Room.rt = setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch(e){} }, Math.min(15000, 2000 * (++Room.tries))); });
+  peer.on('open', () => { Room.tries = 0; });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { try{peer.destroy();}catch(_){}; try{sessionStorage.removeItem('badir.room');}catch(_){}; openRoom(newCode()); return; }
+    if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') setRoomChip('err','تعذّر الاتصال بخادم الربط');
+  });
+  clearInterval(Room.timer);
+  Room.timer = setInterval(pushState, 400);
+}
+function snapshot(){
+  const n = S.n, letters = [];
+  for (let r=0;r<n;r++) for (let c=0;c<n;c++) letters.push(S.cells[r] && S.cells[r][c] ? S.cells[r][c].textContent : '');
+  const open = qModal.classList.contains('on'), rev = qCard.classList.contains('revealed');
+  const tm = t => ({ name:S.teams[t].name, c:COLORS[S.teams[t].color].c, d:COLORS[S.teams[t].color].d, t:COLORS[S.teams[t].color].t });
+  return {
+    k:'state', n, letters, grid:S.grid, won:S.won, edit:editMode,
+    teams:{1:tm(1), 2:tm(2)},
+    sc:[+$('#sc1').textContent, +$('#sc2').textContent],
+    q: open && Q.cur ? { L:Q.cur.L, q:Q.cur.q, a:Q.cur.a, r:Q.cur.r, c:Q.cur.c, n:Q.asked, canSwap: !$('#qSwap').disabled } : null,
+    empty: open && !Q.cur ? $('#qText').textContent : '',
+    rev, verdict: rev ? $('#qVerdict').textContent : '',
+    t: Math.ceil(Math.max(0,Q.t)), paused: Q.paused, total: QTIME
+  };
+}
+function pushState(){
+  if (!Room.conn || !Room.conn.open || !$('#game').classList.contains('on')) return;
+  const st = JSON.stringify(snapshot());
+  if (st === Room.last) return;
+  Room.last = st;
+  try { Room.conn.send(st); } catch(e){}
+}
+function onCmd(raw){
+  let m; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch(e){ return; }
+  if (!m || !$('#game').classList.contains('on')) return;
+  const open = qModal.classList.contains('on'), rev = qCard.classList.contains('revealed');
+  switch (m.k){
+    case 'pick':
+      if (S.locked || editMode) break;
+      if (open && Q.cur && !rev) break;             // سؤال جارٍ: احكم عليه أولًا
+      if (open) closeModal('#qModal');
+      if (S.cells[m.r] && S.cells[m.r][m.c]) askCell(m.r, m.c);
+      break;
+    case 'ok1': if (open && !rev) answer(1); break;
+    case 'ok2': if (open && !rev) answer(2); break;
+    case 'no':  if (open && !rev) answer(0); break;
+    case 'swap': if (open && !rev) $('#qSwap').click(); break;
+    case 'pause': if (open && !rev) $('#timer').click(); break;
+    case 'next': if (open) $('#qNext').click(); break;
+    case 'back': if (open) backToBoard(); break;
+  }
+  Room.last = ''; pushState();
+}
+
+/* ---------- جهة المقدّم ---------- */
+const P = { peer:null, conn:null, code:'', st:null, retry:0, want:false };
+function prChip(state, txt){
+  const ch = $('#prChip'); ch.classList.toggle('on', state==='on'); ch.classList.toggle('err', state==='err');
+  $('#prChipTxt').textContent = txt;
+}
+function prMsg(t){ $('#prMsg').textContent = t || ''; }
+$('#presenterBtn').onclick = () => {
+  show('presenter');
+  try { const c = localStorage.getItem('badir.lastRoom'); if (c) $('#prCode').value = c; } catch(e){}
+  setTimeout(() => $('#prCode').focus(), 50);
+};
+$('#prExit').onclick = () => { prDisconnect(); show('setup'); };
+$('#prCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4); });
+$('#prCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#prGo').click(); });
+$('#prGo').onclick = () => {
+  const code = $('#prCode').value.trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(code)) { prMsg('الرمز 4 حروف إنجليزية'); return; }
+  P.code = code; P.want = true;
+  try { localStorage.setItem('badir.lastRoom', code); } catch(e){}
+  prMsg('جارٍ الاتصال…'); prChip('', 'جارٍ الاتصال…');
+  loadPeer().then(prConnect).catch(() => prMsg('تعذّر تحميل أداة الربط — تأكد من الإنترنت'));
+};
+function prConnect(){
+  if (!P.want) return;
+  const go = () => {
+    const conn = P.peer.connect(ROOM_PREFIX + P.code, { reliable:true });
+    P.conn = conn;
+    const to = setTimeout(() => { if (!conn.open) { try{conn.close();}catch(e){}; prFail('لم تستجب الشاشة — تأكد من الرمز وأن اللعبة مفتوحة'); } }, 9000);
+    conn.on('open', () => {
+      clearTimeout(to); P.retry = 0;
+      prChip('on', 'متصل · ' + P.code); prMsg('');
+      $('#prJoin').style.display = 'none'; $('#prLive').classList.add('on');
+    });
+    conn.on('data', d => { try { P.st = JSON.parse(d); prRender(); } catch(e){} });
+    conn.on('close', () => { if (P.conn === conn) prFail('انقطع الاتصال — نعيد المحاولة…', true); });
+  };
+  if (P.peer && !P.peer.destroyed && P.peer.open) { go(); return; }
+  try { if (P.peer) P.peer.destroy(); } catch(e){}
+  P.peer = new Peer(peerOpts());
+  P.peer.on('open', go);
+  P.peer.on('error', e => {
+    if (e.type === 'peer-unavailable') prFail('لا توجد شاشة بهذا الرمز — تأكد من الرمز وأن اللعبة مفتوحة');
+    else prFail('تعذّر الاتصال بخادم الربط — نعيد المحاولة…', true);
+  });
+  P.peer.on('disconnected', () => { clearTimeout(P.rt2); P.rt2 = setTimeout(() => { try { if (P.peer && !P.peer.destroyed) P.peer.reconnect(); } catch(e){} }, 3000); });
+}
+function prFail(msg, retry){
+  prChip('err', 'غير متصل');
+  if (retry && P.want && P.st) {                    // كان متصلًا: إعادة محاولة تلقائية
+    prMsg(msg); clearTimeout(P.rt);
+    P.rt = setTimeout(prConnect, Math.min(8000, 1500 * (++P.retry)));
+    return;
+  }
+  P.want = false;
+  $('#prLive').classList.remove('on'); $('#prJoin').style.display = '';
+  prMsg(msg);
+}
+function prDisconnect(){
+  P.want = false; clearTimeout(P.rt);
+  try { if (P.conn) P.conn.close(); } catch(e){}
+  try { if (P.peer) P.peer.destroy(); } catch(e){}
+  P.peer = P.conn = P.st = null;
+  $('#prLive').classList.remove('on'); $('#prJoin').style.display = '';
+  prChip('', 'غير متصل');
+}
+function prSend(k, extra){
+  if (!P.conn || !P.conn.open) return;
+  try { P.conn.send(JSON.stringify(Object.assign({k}, extra||{}))); } catch(e){}
+}
+function prRender(){
+  const st = P.st; if (!st) return;
+  // ألوان الفرق
+  const rs = document.documentElement.style;
+  for (const t of [1,2]) { const c = st.teams[t]; rs.setProperty(`--t${t}`, c.c); rs.setProperty(`--t${t}d`, c.d); rs.setProperty(`--t${t}t`, c.t); }
+  for (const t of [1,2]) {
+    const el = $('#prS'+t); el.style.setProperty('--tc', st.teams[t].c);
+    el.querySelector('span').textContent = st.teams[t].name; el.querySelector('b').textContent = st.sc[t-1];
+  }
+  // بطاقة السؤال
+  const box = $('#prQ');
+  if (st.won) {
+    box.innerHTML = `<div class="pr-idle" style="color:${st.teams[st.won].c};font-size:22px">🏆 فاز ${esc(st.teams[st.won].name)}</div>`;
+  } else if (st.empty) {
+    box.innerHTML = `<div class="pr-idle">${esc(st.empty)}</div><div class="pr-tools"><button class="btn" data-k="back">العودة للوح</button></div>`;
+  } else if (st.q) {
+    const q = st.q, tCls = st.t <= 5 && st.t > 0 ? 'crit' : st.t <= 10 ? 'warn' : '';
+    box.innerHTML = `
+      <div class="row">
+        <div class="qhex"><span>${esc(q.L)}</span></div>
+        <div class="meta">حرف «${esc(keyOf(q.L))}»<small>السؤال ${q.n}</small></div>
+        <div class="pr-t ${tCls}" data-k="pause" title="إيقاف / استئناف">${st.rev ? '✓' : (st.t > 0 ? st.t + (st.paused ? '⏸' : '') : '⏰')}</div>
+      </div>
+      <div class="pr-qtext">${esc(q.q)}</div>
+      <div class="pr-ans"><small>الإجابة الصحيحة (تظهر لك فقط)</small><b>${esc(q.a)}</b></div>
+      ${st.rev ? `
+        <div class="pr-verdict">${esc(st.verdict)}</div>
+        <div class="pr-tools"><button class="btn primary" data-k="next">اختيار الحرف التالي ←</button></div>`
+      : `
+        <div class="pr-acts">
+          <button class="qok" data-k="ok1" style="--tc:${st.teams[1].c};--tcd:${st.teams[1].d};--tct:${st.teams[1].t}"><span>✓ ${esc(st.teams[1].name)}</span></button>
+          <button class="qok" data-k="ok2" style="--tc:${st.teams[2].c};--tcd:${st.teams[2].d};--tct:${st.teams[2].t}"><span>✓ ${esc(st.teams[2].name)}</span></button>
+          <button class="qno" data-k="no">✗ إجابة خاطئة / لم يُجب أحد</button>
+        </div>
+        <div class="pr-tools">
+          <button class="btn" data-k="swap" ${q.canSwap ? '' : 'disabled'}>⟳ سؤال مختلف</button>
+          <button class="btn" data-k="back">إلغاء السؤال</button>
+        </div>`}`;
+  } else {
+    box.innerHTML = `<div class="pr-idle">${st.edit ? 'الشاشة في وضع التعديل اليدوي' : '👇 اختر الحرف الذي اختاره الفريق'}</div>`;
+  }
+  prBoard();
+}
+$('#prQ').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b && !b.disabled) prSend(b.dataset.k); });
+function prBoard(){
+  const st = P.st; if (!st) return;
+  const mini = $('#prMini'), wrap = $('#prBoard'), n = st.n;
+  if (mini.childElementCount !== n*n || mini.dataset.sig !== st.letters.join('')) {
+    mini.innerHTML = ''; mini.dataset.sig = st.letters.join('');
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) {
+      const el = document.createElement('div'); el.className = 'cell s0'; el.dataset.r = r; el.dataset.c = c;
+      el.innerHTML = `<div class="face"><span>${esc(st.letters[r*n+c])}</span></div>`;
+      mini.appendChild(el);
+    }
+  }
+  const aw = wrap.clientWidth, ah = wrap.clientHeight; if (!aw || !ah) return;
+  const w = Math.min(aw / (.75*(n-1)+1), ah / (SQ3*(n+.5))), h = w*SQ3;
+  const BW = w*(.75*(n-1)+1), BH = h*(n+.5);
+  mini.style.cssText = `width:${BW}px;height:${BH}px;left:${(aw-BW)/2}px;top:${(ah-BH)/2}px`;
+  [...mini.children].forEach(el => {
+    const r = +el.dataset.r, c = +el.dataset.c, v = st.grid[r][c];
+    el.className = 'cell s' + v + (st.q && st.q.r === r && st.q.c === c ? ' ask' : '');
+    el.style.cssText = `left:${BW - w - c*.75*w - .3}px;top:${r*h + (c&1 ? h/2 : 0) - .3}px;width:${w+.6}px;height:${h+.6}px;font-size:${w*.42}px`;
+  });
+}
+$('#prMini').addEventListener('click', e => {
+  const el = e.target.closest('.cell'); if (!el || !P.st) return;
+  const r = +el.dataset.r, c = +el.dataset.c;
+  if (P.st.grid[r][c] >= 2) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); return; }
+  prSend('pick', {r, c});
+});
+new ResizeObserver(prBoard).observe($('#prBoard'));
 
 /* ---------- النوافذ ---------- */
 function openModal(s){ $(s).classList.add('on'); }

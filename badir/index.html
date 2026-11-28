@@ -343,6 +343,7 @@ button{cursor:pointer;border:0;background:none}
 .room-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:800;font-size:clamp(13px,1.9vh,15px);
   background:rgba(255,255,255,.07);border:1px solid var(--panel-b);white-space:nowrap}
 .room-chip b{font-size:1.35em;letter-spacing:.18em;direction:ltr;font-family:inherit}
+.room-chip.on{cursor:pointer}
 .room-chip .dot{width:9px;height:9px;border-radius:50%;background:#8b8aa3;flex:none}
 .room-chip.on .dot{background:#4ade80;box-shadow:0 0 10px #4ade80}
 .room-chip.err .dot{background:#f59e0b}
@@ -1142,7 +1143,7 @@ function loadPeer(){
 function newCode(){ let c=''; for (let i=0;i<4;i++) c += CODE_ABC[Math.random()*CODE_ABC.length|0]; return c; }
 
 /* ---------- جهة الشاشة ---------- */
-const Room = { peer:null, code:'', conn:null, last:'', timer:0, rt:0, tries:0 };
+const Room = { peer:null, code:'', conn:null, last:'', timer:0, rt:0, tries:0, token:'', seen:0 };
 function setRoomChip(state, txt){
   const ch = $('#roomChip');
   ch.classList.toggle('on', state === 'on'); ch.classList.toggle('err', state === 'err');
@@ -1165,11 +1166,20 @@ function openRoom(code){
     setRoomChip(Room.conn && Room.conn.open ? 'on' : '', 'رمز ربط جوال مقدّم المسابقة');
   });
   peer.on('connection', conn => {
-    if (Room.conn && Room.conn !== conn) { try { Room.conn.close(); } catch(e){} }
-    Room.conn = conn;
-    conn.on('open', () => { setRoomChip('on','المقدّم متصل'); Room.last = ''; pushState(); });
-    conn.on('data', onCmd);
-    conn.on('close', () => { if (Room.conn === conn) { Room.conn = null; setRoomChip('', 'انقطع اتصال المقدّم'); } });
+    const token = (conn.metadata && conn.metadata.token) || '';
+    conn.on('open', () => {
+      const cur = Room.conn, alive = cur && cur.open && cur !== conn && (Date.now() - Room.seen < 8000);
+      if (alive && token !== Room.token) {            // يوجد مقدّم متصل فعلًا: ارفض الثاني
+        try { conn.send(JSON.stringify({k:'busy'})); } catch(e){}
+        setTimeout(() => { try { conn.close(); } catch(e){} }, 400);
+        return;
+      }
+      if (cur && cur !== conn) { try { cur.close(); } catch(e){} }   // نفس المقدّم أعاد الاتصال، أو السابق انقطع
+      Room.conn = conn; Room.token = token; Room.seen = Date.now();
+      setRoomChip('on','المقدّم متصل — اضغط لفصله'); Room.last = ''; pushState();
+    });
+    conn.on('data', d => { if (Room.conn === conn) onCmd(d); });
+    conn.on('close', () => { if (Room.conn === conn) { Room.conn = null; Room.token = ''; setRoomChip('', 'انقطع اتصال المقدّم'); } });
     conn.on('error', () => {});
   });
   peer.on('disconnected', () => { setRoomChip('err','إعادة الاتصال…'); clearTimeout(Room.rt); Room.rt = setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch(e){} }, Math.min(15000, 2000 * (++Room.tries))); });
@@ -1181,6 +1191,15 @@ function openRoom(code){
   clearInterval(Room.timer);
   Room.timer = setInterval(pushState, 400);
 }
+$('#roomChip').addEventListener('click', () => {
+  if (!Room.conn || !Room.conn.open) return;
+  if (!confirm('فصل مقدّم المسابقة المتصل؟ (يقدر بعدها مقدّم آخر يدخل بالرمز)')) return;
+  const c = Room.conn;
+  try { c.send(JSON.stringify({k:'kicked'})); } catch(e){}
+  Room.conn = null; Room.token = '';
+  setTimeout(() => { try { c.close(); } catch(e){} }, 300);
+  setRoomChip('', 'لا يوجد مقدّم متصل');
+});
 function snapshot(){
   const n = S.n, letters = [];
   for (let r=0;r<n;r++) for (let c=0;c<n;c++) letters.push(S.cells[r] && S.cells[r][c] ? S.cells[r][c].textContent : '');
@@ -1205,7 +1224,10 @@ function pushState(){
 }
 function onCmd(raw){
   let m; try { m = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch(e){ return; }
-  if (!m || !$('#game').classList.contains('on')) return;
+  if (!m) return;
+  Room.seen = Date.now();
+  if (m.k === 'ping') return;
+  if (!$('#game').classList.contains('on')) return;
   const open = qModal.classList.contains('on'), rev = qCard.classList.contains('revealed');
   switch (m.k){
     case 'pick':
@@ -1226,7 +1248,9 @@ function onCmd(raw){
 }
 
 /* ---------- جهة المقدّم ---------- */
-const P = { peer:null, conn:null, code:'', st:null, retry:0, want:false };
+const P = { peer:null, conn:null, code:'', st:null, retry:0, want:false, hb:0, token:'' };
+try { P.token = localStorage.getItem('badir.prToken') || ''; } catch(e){}
+if (!P.token) { P.token = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('badir.prToken', P.token); } catch(e){} }
 function prChip(state, txt){
   const ch = $('#prChip'); ch.classList.toggle('on', state==='on'); ch.classList.toggle('err', state==='err');
   $('#prChipTxt').textContent = txt;
@@ -1251,16 +1275,24 @@ $('#prGo').onclick = () => {
 function prConnect(){
   if (!P.want) return;
   const go = () => {
-    const conn = P.peer.connect(ROOM_PREFIX + P.code, { reliable:true });
+    const conn = P.peer.connect(ROOM_PREFIX + P.code, { reliable:true, metadata:{ token:P.token } });
     P.conn = conn;
     const to = setTimeout(() => { if (!conn.open) { try{conn.close();}catch(e){}; prFail('لم تستجب الشاشة — تأكد من الرمز وأن اللعبة مفتوحة'); } }, 9000);
     conn.on('open', () => {
       clearTimeout(to); P.retry = 0;
-      prChip('on', 'متصل · ' + P.code); prMsg('');
-      $('#prJoin').style.display = 'none'; $('#prLive').classList.add('on');
+      clearInterval(P.hb);
+      P.hb = setInterval(() => { if (conn.open) try { conn.send(JSON.stringify({k:'ping'})); } catch(e){} }, 2000);
     });
-    conn.on('data', d => { try { P.st = JSON.parse(d); prRender(); } catch(e){} });
-    conn.on('close', () => { if (P.conn === conn) prFail('انقطع الاتصال — نعيد المحاولة…', true); });
+    conn.on('data', d => {
+      let m; try { m = JSON.parse(d); } catch(e){ return; }
+      if (m.k === 'busy')   { P.conn = null; prStop('يوجد مقدّم متصل بهذه الغرفة الآن — مقدّم واحد فقط مسموح'); return; }
+      if (m.k === 'kicked') { P.conn = null; prStop('تم فصلك من الشاشة'); return; }
+      if (m.k === 'state') {
+        if (!P.st) { prChip('on', 'متصل · ' + P.code); prMsg(''); $('#prJoin').style.display = 'none'; $('#prLive').classList.add('on'); }
+        P.st = m; prRender();
+      }
+    });
+    conn.on('close', () => { if (P.conn === conn) { clearInterval(P.hb); prFail('انقطع الاتصال — نعيد المحاولة…', true); } });
   };
   if (P.peer && !P.peer.destroyed && P.peer.open) { go(); return; }
   try { if (P.peer) P.peer.destroy(); } catch(e){}
@@ -1283,8 +1315,14 @@ function prFail(msg, retry){
   $('#prLive').classList.remove('on'); $('#prJoin').style.display = '';
   prMsg(msg);
 }
+function prStop(msg){
+  P.want = false; clearInterval(P.hb); clearTimeout(P.rt);
+  P.st = null;
+  $('#prLive').classList.remove('on'); $('#prJoin').style.display = '';
+  prChip('err', 'غير متصل'); prMsg(msg);
+}
 function prDisconnect(){
-  P.want = false; clearTimeout(P.rt);
+  P.want = false; clearTimeout(P.rt); clearInterval(P.hb);
   try { if (P.conn) P.conn.close(); } catch(e){}
   try { if (P.peer) P.peer.destroy(); } catch(e){}
   P.peer = P.conn = P.st = null;

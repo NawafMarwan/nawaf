@@ -346,6 +346,7 @@ button{cursor:pointer;border:0;background:none}
 .room-chip{cursor:pointer;color:inherit}
 .room-chip b:empty{display:none}
 #joinModal{z-index:45}
+.join-dev{margin-top:10px;font-size:20px;font-weight:900;color:var(--ink);direction:ltr}
 .join-tag{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:10px;background:rgba(255,255,255,.1);font-weight:900;letter-spacing:.2em;direction:ltr;font-size:22px}
 .room-chip .dot{width:9px;height:9px;border-radius:50%;background:#8b8aa3;flex:none}
 .room-chip.on .dot{background:#4ade80;box-shadow:0 0 10px #4ade80}
@@ -652,6 +653,7 @@ button{cursor:pointer;border:0;background:none}
   <div class="mcard">
     <h2 style="color:var(--ink)">📱 جوال يطلب الدخول كمقدّم المسابقة</h2>
     <p>اسمح فقط إذا كان هذا جوال المشرف — تأكد أن رمز الجهاز نفسه الظاهر على جواله:</p>
+    <div class="join-dev" id="joinDev"></div>
     <div class="join-tag" id="joinTag">----</div>
     <div class="mbtns">
       <button class="btn primary" id="joinOk">سماح</button>
@@ -1238,6 +1240,7 @@ function openRoom(code){
       Room.pending = { conn, token };                  // جوال جديد: يحتاج موافقة من الشاشة
       try { conn.send(JSON.stringify({k:'wait', tag:devTag(token)})); } catch(e){}
       $('#joinTag').textContent = devTag(token);
+      $('#joinDev').textContent = (conn.metadata && conn.metadata.dev ? String(conn.metadata.dev).slice(0,80) : 'نوع الجهاز غير معروف');
       openModal('#joinModal');
     });
     conn.on('data', d => { if (Room.conn === conn) onCmd(d); });
@@ -1331,9 +1334,34 @@ function onCmd(raw){
 }
 
 /* ---------- جهة المقدّم ---------- */
-const P = { peer:null, conn:null, code:'', st:null, retry:0, want:false, hb:0, token:'' };
-try { P.token = localStorage.getItem('badir.prToken') || ''; } catch(e){}
-if (!P.token) { P.token = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem('badir.prToken', P.token); } catch(e){} }
+const P = { peer:null, conn:null, code:'', st:null, retry:0, want:false, hb:0, token:'', dev:'' };
+// رمز جهاز جديد في كل مرة تُفتح فيها صفحة المقدّم (يبقى ثابتًا فقط أثناء إعادة الاتصال التلقائي)
+P.token = Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(36).padStart(2,'0')).join('');
+
+/* اسم/نوع الجوال: من Client Hints إن توفرت (أندرويد/كروم يعطي الطراز)، وإلا من User-Agent */
+const BRANDS = [[/^SM-|^GT-|samsung/i,'Samsung'],[/^Pixel/i,'Google'],[/^(M2|2\d{3}|Redmi|POCO|Mi )/i,'Xiaomi'],[/^(CPH|OPPO)/i,'OPPO'],[/^(RMX|realme)/i,'realme'],[/^(V2|vivo)/i,'vivo'],[/^(ELE|VOG|ANA|LIO|NOH|Huawei)/i,'Huawei'],[/^(NE2|LE2|KB2|IN2|ONEPLUS)/i,'OnePlus'],[/^(XQ-|Sony)/i,'Sony'],[/^(moto|XT)/i,'Motorola'],[/^(Infinix|X6)/i,'Infinix'],[/^(TECNO)/i,'TECNO']];
+function brandOf(model){ for (const [re,b] of BRANDS) if (re.test(model)) return b; return ''; }
+async function deviceInfo(){
+  const ua = navigator.userAgent;
+  let os = '', model = '', browser = '';
+  const ios = ua.match(/(iPhone|iPad|iPod).*?OS (\d+)[_.](\d+)/);
+  const and = ua.match(/Android (\d+(?:\.\d+)?)(?:; ([^;)]+))?/);
+  if (ios) { model = ios[1]; os = 'iOS ' + ios[2] + '.' + ios[3]; }
+  else if (and) { os = 'Android ' + and[1]; if (and[2] && and[2].trim() !== 'K') model = and[2].replace(/ Build.*$/,'').trim(); }
+  else if (/Macintosh/.test(ua)) { model = navigator.maxTouchPoints > 1 ? 'iPad' : 'Mac'; }
+  else if (/Windows/.test(ua)) model = 'Windows';
+  try {
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      const h = await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);
+      if (h.model) model = h.model;
+      if (navigator.userAgentData.platform === 'Android' && h.platformVersion) os = 'Android ' + h.platformVersion.split('.')[0];
+    }
+  } catch(e){}
+  browser = /EdgA?\//.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : '';
+  const brand = model && !/^(iPhone|iPad|iPod|Mac|Windows)$/.test(model) ? brandOf(model) : '';
+  return [brand && !model.toLowerCase().startsWith(brand.toLowerCase()) ? brand + ' ' + model : model, os, browser].filter(Boolean).join(' · ');
+}
+deviceInfo().then(d => { P.dev = d; }).catch(() => {});
 function prChip(state, txt){
   const ch = $('#prChip'); ch.classList.toggle('on', state==='on'); ch.classList.toggle('err', state==='err');
   $('#prChipTxt').textContent = txt;
@@ -1358,7 +1386,7 @@ $('#prGo').onclick = () => {
 function prConnect(){
   if (!P.want) return;
   const go = () => {
-    const conn = P.peer.connect(ROOM_PREFIX + P.code, { reliable:true, metadata:{ token:P.token } });
+    const conn = P.peer.connect(ROOM_PREFIX + P.code, { reliable:true, metadata:{ token:P.token, dev:P.dev } });
     P.conn = conn;
     const to = P.to = setTimeout(() => { if (!conn.open) { try{conn.close();}catch(e){}; prFail('لم تستجب الشاشة — تأكد من الرمز وأن اللعبة مفتوحة'); } }, 9000);
     conn.on('open', () => {
@@ -1368,7 +1396,7 @@ function prConnect(){
     });
     conn.on('data', d => {
       let m; try { m = JSON.parse(d); } catch(e){ return; }
-      if (m.k === 'wait')   { clearTimeout(P.to); prMsg('بانتظار موافقة الشاشة… رمز جهازك: ' + m.tag); prChip('', 'بانتظار الموافقة'); return; }
+      if (m.k === 'wait')   { clearTimeout(P.to); prMsg('بانتظار موافقة الشاشة… رمز جهازك: ' + m.tag + (P.dev ? ' · ' + P.dev : '')); prChip('', 'بانتظار الموافقة'); return; }
       if (m.k === 'denied') { P.conn = null; prStop('رفضت الشاشة طلب الدخول'); return; }
       if (m.k === 'busy')   { P.conn = null; prStop('يوجد مقدّم متصل بهذه الغرفة الآن — مقدّم واحد فقط مسموح'); return; }
       if (m.k === 'kicked') { P.conn = null; prStop('تم فصلك من الشاشة'); return; }

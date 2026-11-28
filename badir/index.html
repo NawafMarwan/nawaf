@@ -1209,9 +1209,7 @@ function setRoomChip(state, txt){
 }
 function startRoom(){
   if (Room.peer && !Room.peer.destroyed) return;
-  let code = '';
-  try { code = sessionStorage.getItem('badir.room') || ''; } catch(e){}
-  if (!/^[A-Z]{4}$/.test(code)) code = newCode();
+  const code = newCode();                 // رمز جديد في كل مرة تُفتح أو تُحدَّث فيها الصفحة
   drawRoomCode();
   loadPeer().then(() => openRoom(code)).catch(() => { $('#roomCode').textContent = '—'; setRoomChip('err','تعذّر تحميل أداة الربط (تحتاج إنترنت)'); });
 }
@@ -1220,7 +1218,6 @@ function openRoom(code){
   Room.peer = peer;
   peer.on('open', () => {
     Room.code = code; drawRoomCode();
-    try { sessionStorage.setItem('badir.room', code); } catch(e){}
     setRoomChip(Room.conn && Room.conn.open ? 'on' : '', 'رمز ربط جوال مقدّم المسابقة');
   });
   peer.on('connection', conn => {
@@ -1253,7 +1250,7 @@ function openRoom(code){
   peer.on('disconnected', () => { setRoomChip('err','إعادة الاتصال…'); clearTimeout(Room.rt); Room.rt = setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch(e){} }, Math.min(15000, 2000 * (++Room.tries))); });
   peer.on('open', () => { Room.tries = 0; });
   peer.on('error', e => {
-    if (e.type === 'unavailable-id') { try{peer.destroy();}catch(_){}; try{sessionStorage.removeItem('badir.room');}catch(_){}; openRoom(newCode()); return; }
+    if (e.type === 'unavailable-id') { try{peer.destroy();}catch(_){}; openRoom(newCode()); return; }
     if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') setRoomChip('err','تعذّر الاتصال بخادم الربط');
   });
   clearInterval(Room.timer);

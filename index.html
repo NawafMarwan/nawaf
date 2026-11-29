@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فريق بادر — المسابقات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0a26;--bg2:#1a1140;--ink:#f5f2ff;--muted:#b9b0dd;--brand1:#a78bfa;--brand2:#e879f9;--brand3:#f9a8d4;--gold:#ffd166;--gold2:#f4a52b;--panel-b:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(120% 120% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);overflow-x:hidden}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bub{position:absolute;border-radius:50%;opacity:.5;animation:drift var(--d) ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(var(--x),var(--y)) scale(1.12)}}
+main{position:relative;z-index:1;width:min(980px,100%);margin:0 auto;padding:22px 16px 40px;display:flex;flex-direction:column;gap:22px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.game{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:22px;text-decoration:none;color:var(--ink);
+  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid var(--panel-b);
+  box-shadow:0 14px 40px rgba(0,0,0,.35);transition:transform .2s,box-shadow .2s,border-color .2s;position:relative;overflow:hidden}
+.game::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--g)}
+.game:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.3);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.ic{width:62px;height:54px;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#1a0d33;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--g)}
+.game b{display:block;font-size:22px;font-weight:900}
+.game small{display:block;color:var(--muted);font-weight:700;font-size:14px;line-height:1.5}
+.game .go{margin-inline-start:auto;font-size:22px;font-weight:900;opacity:.8}
+.new{position:absolute;top:10px;left:12px;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;background:var(--gold);color:#2a1a00}
+.hero{text-align:center;padding:24px 10px 6px}
+.logo{font-size:clamp(56px,12vw,104px);font-weight:900;line-height:1.5;padding:.12em .1em .18em;margin:-.22em 0 -.28em;
+  background:linear-gradient(100deg,#fff 0%,#f5d0fe 22%,#f0abfc 40%,#fff 55%,#e9d5ff 75%,#fff 100%);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;
+  filter:drop-shadow(0 .04em 0 #5b1a8a) drop-shadow(0 .08em 0 #3b0f63) drop-shadow(0 0 .25em rgba(232,121,249,.55))}
+@keyframes shine{to{background-position:-200% 0}}
+.hero p{color:#d9d0f5;font-weight:700;font-size:clamp(16px,2.4vw,20px);margin-top:4px}
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.about div{padding:16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--panel-b);text-align:center}
+.about i{font-style:normal;font-size:30px}
+.about b{display:block;font-size:17px;font-weight:900;margin-top:4px}
+.about small{color:var(--muted);font-weight:600;font-size:13px;line-height:1.6;display:block}
+footer{text-align:center;color:var(--muted);font-size:13px;font-weight:600;opacity:.8}
+@media (max-width:700px){.games,.about{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.bub,.logo{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="bub" style="left:-10vmax;top:-8vmax;width:46vmax;height:46vmax;background:radial-gradient(circle at 35% 35%,#7c3aed,transparent 68%);--d:19s;--x:6vmax;--y:4vmax"></div>
+  <div class="bub" style="right:-8vmax;top:-4vmax;width:38vmax;height:38vmax;background:radial-gradient(circle at 35% 35%,#db2777,transparent 68%);--d:23s;--x:-5vmax;--y:6vmax"></div>
+  <div class="bub" style="right:-12vmax;bottom:-14vmax;width:52vmax;height:52vmax;background:radial-gradient(circle at 35% 35%,#6d28d9,transparent 68%);--d:27s;--x:-6vmax;--y:-4vmax"></div>
+  <div class="bub" style="left:-6vmax;bottom:-10vmax;width:40vmax;height:40vmax;background:radial-gradient(circle at 35% 35%,#b45309,transparent 68%);--d:21s;--x:5vmax;--y:-5vmax"></div>
+</div>
+
+<main>
+  <nav class="games" aria-label="مسابقات فريق بادر">
+    <a class="game" href="badir/" style="--g:linear-gradient(135deg,#a78bfa,#e879f9)">
+      <span class="ic">ب</span>
+      <span><b>بادِر</b><small>تحدّي الحروف · لوح خلية النحل · من يربط خطّه أولًا يفوز</small></span>
+      <span class="go">←</span>
+    </a>
+    <a class="game" href="wbas/" style="--g:linear-gradient(135deg,#ffe08a,#f4a52b)">
+      <span class="new">جديد</span>
+      <span class="ic">✦</span>
+      <span><b>بادر وبس</b><small>الإجابات الأشهر · أسئلة شرعية وتاريخية · 6 أو 8 أو 10 إجابات</small></span>
+      <span class="go">←</span>
+    </a>
+  </nav>
+
+  <section class="hero">
+    <div class="logo">فريق بادر</div>
+    <p>مسابقات تفاعلية لطلاب فريق بادر التطوعي — تعلّم ومنافسة وروح فريق</p>
+  </section>
+
+  <section class="about">
+    <div><i>📱</i><b>المقدّم من جواله</b><small>يرتبط بالشاشة برمز غرفة، ويرى الإجابات وحده بعد موافقة الشاشة</small></div>
+    <div><i>👥</i><b>فريقان يتنافسان</b><small>تُعرض المسابقة على الشاشة الكبيرة والطلاب يجيبون</small></div>
+    <div><i>🕌</i><b>أوقات الصلاة</b><small>تنبيه تلقائي بأوقات الصلاة في مدينة الرياض أثناء لعبة «بادِر»</small></div>
+  </section>
+
+  <footer>فريق بادر التطوعي</footer>
+</main>
+</body>
+</html>

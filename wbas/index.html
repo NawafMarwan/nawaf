@@ -378,7 +378,8 @@ seg('#modeSeg','mode');
 $('#roundStep').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.rounds = Math.max(1, Math.min(20, S.rounds + +b.dataset.d)); $('#roundVal').textContent = S.rounds; });
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'setup') requestAnimationFrame(fitSetup); }
 function fitSetup(){ const sc = $('#setup'), c = $('#setupCard'); c.style.transform = `scale(${Math.min(1,(sc.clientWidth-32)/c.offsetWidth,(sc.clientHeight-32)/c.offsetHeight)})`; }
-new ResizeObserver(fitSetup).observe($('#setup'));
+{ const ro = new ResizeObserver(fitSetup); ro.observe($('#setup')); ro.observe($('#setupCard')); }
+if (document.fonts) document.fonts.ready.then(fitSetup);
 $('#startBtn').onclick = () => {
   S.names = [$('#n1').value.trim() || 'الأذكياء', $('#n2').value.trim() || 'الأقوياء'];
   newMatch(); show('game'); startRoom();

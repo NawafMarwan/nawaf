@@ -48,24 +48,24 @@
   /* الواجهة */
   const css = `
   .bp-chip{position:fixed;top:12px;left:14px;z-index:26;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;
-    font:800 clamp(13px,1.9vh,15px)/1.3 inherit;font-family:inherit;color:#f5f2ff;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+    font:800 clamp(13px,1.9vh,15px)/1.3 inherit;font-family:inherit;color:var(--ink,#f5f2ff);background:var(--glass,rgba(255,255,255,.09));border:1px solid var(--line,rgba(255,255,255,.14));
     backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;direction:rtl}
   .bp-chip small{font-weight:700;opacity:.75}
   .bp-chip b{font-weight:900}
   @media (max-width:600px){.bp-chip{padding:7px 10px;font-size:13px}.bp-chip small{display:none}}
-  .bp-chip.soon{background:rgba(249,168,212,.2);border-color:rgba(249,168,212,.55)}
+  .bp-chip.soon{background:rgba(155,140,242,.22);border-color:rgba(155,140,242,.6)}
   .bp-toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:max-content;z-index:41;display:none;align-items:center;gap:10px;padding:10px 16px;border-radius:16px;font-family:inherit;font-weight:800;line-height:1.5;
-    color:#f5f2ff;background:rgba(40,26,90,.96);border:1px solid rgba(249,168,212,.5);box-shadow:0 14px 40px rgba(0,0,0,.45);max-width:calc(100% - 28px);direction:rtl}
+    color:var(--ink,#f5f2ff);background:var(--modal,rgba(40,26,90,.96));border:1px solid rgba(155,140,242,.5);box-shadow:var(--shadow,0 14px 40px rgba(0,0,0,.45));max-width:calc(100% - 28px);direction:rtl}
   .bp-toast.on{display:flex;animation:bpfade .3s ease}
-  .bp-toast button{font:inherit;font-size:18px;color:#b9b0dd;background:none;border:0;cursor:pointer}
-  .bp-modal{position:fixed;inset:0;z-index:42;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(10,6,30,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);direction:rtl}
+  .bp-toast button{font:inherit;font-size:18px;color:var(--muted,#b9b0dd);background:none;border:0;cursor:pointer}
+  .bp-modal{position:fixed;inset:0;z-index:42;display:none;align-items:center;justify-content:center;padding:16px;background:var(--overlay,rgba(10,6,30,.7));backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);direction:rtl}
   .bp-modal.on{display:flex;animation:bpfade .25s ease}
-  .bp-card{width:min(520px,100%);text-align:center;padding:26px 24px;border-radius:26px;font-family:inherit;color:#f5f2ff;background:linear-gradient(160deg,rgba(46,28,104,.97),rgba(20,12,52,.97));border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 90px rgba(0,0,0,.6)}
+  .bp-card{width:min(520px,100%);text-align:center;padding:26px 24px;border-radius:26px;font-family:inherit;color:var(--ink,#f5f2ff);background:var(--modal,#25264a);border:1px solid var(--line,rgba(255,255,255,.14));box-shadow:var(--shadow,0 30px 90px rgba(0,0,0,.6))}
   .bp-ic{font-size:60px;line-height:1;animation:bppulse 1.6s ease-in-out infinite}
-  .bp-card h2{font-size:22px;font-weight:800;color:#b9b0dd;margin:6px 0 0}
-  .bp-name{font-size:clamp(34px,7vh,54px);font-weight:900;line-height:1.3;margin:4px 0;background:linear-gradient(100deg,#fff,#f5d0fe 50%,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .bp-card p{color:#b9b0dd;font-weight:600;margin:0}
-  .bp-card button{margin-top:18px;width:100%;padding:12px;border-radius:16px;border:0;cursor:pointer;font:800 17px inherit;font-family:inherit;color:#1a0d33;background:linear-gradient(135deg,#a78bfa,#e879f9)}
+  .bp-card h2{font-size:22px;font-weight:800;color:var(--muted,#b9b0dd);margin:6px 0 0}
+  .bp-name{font-size:clamp(34px,7vh,54px);font-weight:900;line-height:1.5;margin:4px 0;background:var(--logo-grad,linear-gradient(100deg,#fff,#f5d0fe 50%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bp-card p{color:var(--muted,#b9b0dd);font-weight:600;margin:0}
+  .bp-card button{margin-top:18px;width:100%;padding:12px;border-radius:16px;border:0;cursor:pointer;font:800 17px inherit;font-family:inherit;color:var(--accent-ink,#1a0d33);background:linear-gradient(135deg,var(--accent1,#a78bfa),var(--accent2,#e879f9))}
   @keyframes bpfade{from{opacity:0}} @keyframes bppulse{50%{transform:scale(1.1)}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const chip = document.createElement('div'); chip.className = 'bp-chip'; chip.title = 'الوقت المتبقي للصلاة — حسب توقيت مدينة الرياض';

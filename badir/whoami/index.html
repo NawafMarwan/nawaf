@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>من أنا؟ — فريق بادر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<script src="../assets/theme.js"></script>
+<script src="../assets/games.js"></script>
+<style>
+:root{ --panel:var(--glass); --panel-b:var(--line); --pink:#f472b6; }
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(120% 120% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.35;cursor:not-allowed}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bub{position:absolute;border-radius:50%;opacity:var(--bub-op);animation:drift var(--d) ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(var(--x),var(--y)) scale(1.1)}}
+.screen{position:fixed;inset:0;z-index:1;display:none}
+.screen.on{display:flex}
+.logo{font-weight:900;line-height:1.5;padding:.12em .1em .18em;margin:-.22em 0 -.28em;background:var(--logo-grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;filter:var(--logo-shadow)}
+@keyframes shine{to{background-position:-200% 0}}
+.home-link{position:fixed;top:12px;right:14px;z-index:6;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--glass);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+
+/* الإعداد */
+#setup{align-items:center;justify-content:center;padding:16px}
+.card{width:min(720px,100%);text-align:center;background:var(--card-grad);border:1px solid var(--line);border-radius:28px;padding:24px 26px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform-origin:center}
+.card .logo{font-size:76px}
+.tag{color:var(--muted);font-weight:700;font-size:16px;margin-bottom:14px}
+.sec{margin-top:14px;text-align:right}
+.sec>b{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.stepper{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:3px}
+.stepper button{width:34px;height:32px;border-radius:10px;font-size:20px;font-weight:900;background:var(--glass)}
+.stepper span{min-width:30px;text-align:center;font-size:17px;font-weight:900;color:var(--ink)}
+.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.team-in{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.team-in i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--tc)}
+.team-in input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;font-weight:800;padding:4px 0}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.cat{padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;background:var(--glass);border:1px solid var(--line);color:var(--muted)}
+.cat.sel{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--accent-ink);border-color:transparent}
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg button{padding:6px 12px;border-radius:10px;font-weight:800;font-size:14px;color:var(--muted)}
+.seg button.sel{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--accent-ink)}
+.hint{font-size:12px;color:var(--muted);font-weight:600;margin-top:6px}
+.btn-main{margin-top:18px;width:100%;padding:13px;border-radius:18px;font-size:21px;font-weight:900;color:var(--accent-ink);background:linear-gradient(135deg,var(--accent1),var(--accent2));box-shadow:var(--shadow)}
+.btn-alt{margin-top:10px;width:100%;padding:11px;border-radius:16px;font-size:16px;font-weight:800;background:var(--glass);border:1px solid var(--line)}
+
+/* اللعب */
+#game{flex-direction:column;padding:10px 14px;gap:8px}
+.top{display:flex;align-items:center;justify-content:center;min-height:52px;flex:none}
+.top .logo{font-size:clamp(28px,5vh,46px)}
+.main{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,230px);gap:14px}
+.stage{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px);min-height:0;padding:clamp(12px,2vh,20px);border-radius:24px;background:var(--card-grad);border:1px solid var(--line);box-shadow:var(--shadow)}
+.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chip{font-weight:900;padding:5px 14px;border-radius:999px;background:var(--glass);border:1px solid var(--line);font-size:clamp(13px,1.9vh,16px)}
+.value{font-weight:900;font-size:clamp(18px,3vh,26px);padding:4px 16px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--pink),var(--accent1))}
+.value small{font-size:.6em;opacity:.9}
+.mystery{display:flex;align-items:center;gap:14px;padding:clamp(8px,1.6vh,14px) 16px;border-radius:20px;background:var(--glass);border:2px dashed var(--line)}
+.mystery .q{width:clamp(48px,8vh,70px);aspect-ratio:1;flex:none;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,5vh,44px);font-weight:900;color:#fff;background:linear-gradient(135deg,var(--pink),var(--accent1))}
+.mystery b{font-size:clamp(20px,3.6vh,34px);font-weight:900}
+.mystery.solved{border-style:solid;border-color:#22c55e;background:rgba(34,197,94,.1);animation:pop .5s ease}
+@keyframes pop{40%{transform:scale(1.03)}}
+.clues{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1.2vh,10px);overflow:hidden}
+.clue{display:flex;align-items:center;gap:12px;padding:clamp(8px,1.5vh,14px) 16px;border-radius:16px;background:var(--glass);border:1px solid var(--line);font-weight:800;font-size:clamp(16px,2.8vh,26px);line-height:1.5}
+.clue i{font-style:normal;flex:none;width:clamp(30px,4.6vh,40px);aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:900;color:var(--accent-ink);background:linear-gradient(135deg,var(--accent1),var(--accent2))}
+.clue.hidden{opacity:.45;border-style:dashed}
+.clue.hidden span{color:var(--muted);font-size:.8em}
+.clue.new{animation:slide .45s cubic-bezier(.2,1.3,.4,1)}
+@keyframes slide{from{opacity:0;transform:translateY(12px)}}
+.side{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-top:10px}
+.tm{position:relative;padding:8px 12px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
+.tm .nm{display:flex;align-items:center;gap:6px;font-weight:900;font-size:clamp(13px,1.9vh,16px)}
+.tm .nm i{width:10px;height:10px;border-radius:50%;background:var(--tc)}
+.tm .sc{font-size:clamp(22px,4vh,34px);font-weight:900;color:var(--tc);line-height:1.1}
+.tm.out{opacity:.45}
+.tm.out::after{content:"✗ خرج من هذه الجولة";display:block;font-size:11px;font-weight:900;color:#e5484d}
+.tm.win{box-shadow:0 0 0 2px #22c55e}
+.ctrls{flex:none;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.room-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;font-weight:800;font-size:clamp(13px,1.9vh,15px);background:var(--glass);border:1px solid var(--line);white-space:nowrap}
+.room-chip b{letter-spacing:.18em;direction:ltr;font-size:1.3em}
+.room-chip b:empty{display:none}
+.room-chip .dot{width:9px;height:9px;border-radius:50%;background:#8b8aa3}
+.room-chip.on .dot{background:#22c55e;box-shadow:0 0 10px #22c55e}
+.room-chip.err .dot{background:#f59e0b}
+.verdict{font-weight:900;font-size:clamp(15px,2.4vh,20px);text-align:center;min-height:1.5em}
+.verdict.ok{color:#16a34a} .verdict.no{color:#e5484d}
+
+/* نوافذ */
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:var(--overlay);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal.on{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.mcard{width:min(460px,100%);text-align:center;padding:24px;border-radius:26px;background:var(--modal);border:1px solid var(--line);box-shadow:var(--shadow)}
+.mcard h2{font-size:22px;font-weight:800;color:var(--muted)}
+.mcard p{color:var(--muted);font-weight:600;margin-top:6px}
+.mbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn{padding:11px 18px;border-radius:16px;font-size:16px;font-weight:800;background:var(--glass);border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--accent-ink);border:0}
+.btn.ok{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:0}
+.btn.no{background:linear-gradient(180deg,#f0616d,#e5484d);color:#fff;border:0}
+.wait{font-weight:800;color:var(--muted);padding:8px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
+.win-name{font-size:clamp(34px,7vh,54px);font-weight:900;color:var(--wc)}
+.rank{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.rank div{display:flex;justify-content:space-between;padding:8px 14px;border-radius:12px;background:var(--glass);font-weight:800}
+.join-dev{margin-top:10px;font-size:18px;font-weight:900;direction:ltr}
+.join-tag{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:10px;background:var(--glass2);font-weight:900;letter-spacing:.2em;direction:ltr;font-size:22px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+
+/* المقدّم */
+#presenter{flex-direction:column;align-items:center;padding:12px}
+.pwr{width:min(560px,100%);height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
+.ptop{display:flex;align-items:center;gap:10px}
+.ptop .logo{font-size:26px}
+.ptop .room-chip{margin-inline-start:auto}
+.pcard{background:var(--card-grad);border:1px solid var(--line);border-radius:18px;padding:12px}
+.pjoin{margin:auto 0;text-align:center}
+.pjoin h2{font-size:22px;font-weight:900}
+.pjoin p{color:var(--muted);font-size:14px;font-weight:600}
+.pcode{width:100%;margin:14px 0 8px;padding:12px;border-radius:16px;text-align:center;direction:ltr;font-size:34px;font-weight:900;letter-spacing:.35em;text-transform:uppercase;background:var(--glass);border:1px solid var(--line);outline:none}
+.pmsg{min-height:22px;font-weight:700;font-size:14px;color:var(--accent1)}
+.plive{display:none;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.plive.on{display:flex}
+.pans{padding:10px 14px;border-radius:14px;background:rgba(111,99,230,.12);border:1px solid rgba(111,99,230,.35)}
+.pans small{display:block;color:var(--muted);font-weight:700;font-size:12px}
+.pans b{font-size:24px;font-weight:900}
+.pclue{font-weight:700;font-size:14px;padding:6px 10px;border-radius:10px;background:var(--glass);margin-top:4px}
+.pclue.off{opacity:.45}
+.pteams{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pteam{display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:var(--glass);border:1px solid var(--line)}
+.pteam.out{opacity:.45}
+.pteam .h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px}
+.pteam .h i{width:10px;height:10px;border-radius:50%;background:var(--tc)}
+.pteam .h span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pteam .h b{color:var(--tc)}
+.pteam .a{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pteam .a button{padding:8px 4px;border-radius:10px;font-weight:800;font-size:13px}
+.pact{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pact .wide{grid-column:1/-1}
+
+@media (max-width:760px){
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .side{flex-direction:row;overflow-x:auto;order:-1}
+  .tm{min-width:120px}
+  .teams{grid-template-columns:1fr 1fr}
+  .card .logo{font-size:56px}
+  .home-link span{display:none}
+  .top{padding-inline:56px calc(24px + var(--bp-w, 0px))}
+  .top .logo{font-size:26px}
+  .clue{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="bub" style="left:-10vmax;top:-8vmax;width:46vmax;height:46vmax;background:radial-gradient(circle at 35% 35%,#f472b6,transparent 68%);--d:19s;--x:6vmax;--y:4vmax"></div>
+  <div class="bub" style="right:-8vmax;top:-4vmax;width:38vmax;height:38vmax;background:radial-gradient(circle at 35% 35%,#7c6cf2,transparent 68%);--d:23s;--x:-5vmax;--y:6vmax"></div>
+  <div class="bub" style="right:-12vmax;bottom:-14vmax;width:52vmax;height:52vmax;background:radial-gradient(circle at 35% 35%,#9b8cf2,transparent 68%);--d:27s;--x:-6vmax;--y:-4vmax"></div>
+  <div class="bub" style="left:-6vmax;bottom:-10vmax;width:40vmax;height:40vmax;background:radial-gradient(circle at 35% 35%,#3fb6a8,transparent 68%);--d:21s;--x:5vmax;--y:-5vmax"></div>
+</div>
+<a class="home-link" href="../" title="الصفحة الرئيسية">🏠 <span>فريق بادر</span></a>
+
+<section id="setup" class="screen on">
+  <div class="card" id="setupCard">
+    <div class="logo">من أنا؟</div>
+    <div class="tag">تلميحات تتكشّف واحدًا بعد الآخر… كلما عرفت الشخصية أبكر ربحت نقاطًا أكثر · التحكم من جوال المقدّم</div>
+    <div class="sec"><b>الفرق <span class="stepper" id="teamStep"><button data-d="-1">−</button><span id="teamN">2</span><button data-d="1">+</button></span></b>
+      <div class="teams" id="teams"></div></div>
+    <div class="sec"><b>الأقسام</b><div class="cats" id="cats"></div><div class="hint">اختر قسمًا واحدًا على الأقل</div></div>
+    <div class="sec"><b>عدد الجولات <span class="stepper" id="roundStep"><button data-d="-1">−</button><span id="roundN">8</span><button data-d="1">+</button></span></b></div>
+    <div class="sec"><b>وقت كل تلميح <span class="seg" id="timeSeg"><button data-v="0">بلا وقت</button><button data-v="10">10</button><button data-v="15" class="sel">15</button><button data-v="20">20</button><button data-v="30">30 ث</button></span></b>
+      <div class="hint">عند انتهاء الوقت يُكشف التلميح التالي تلقائيًا وتنقص النقاط (50 ← 40 ← 30 ← 20 ← 10)</div></div>
+    <button class="btn-main" id="startBtn">ابدأ المسابقة</button>
+    <button class="btn-alt" id="presenterBtn">📱 دخول مقدّم المسابقة (من الجوال)</button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="top"><div class="logo">من أنا؟</div></div>
+  <div class="main">
+    <div class="stage">
+      <div class="meta"><span class="chip" id="mRound"></span><span class="chip" id="mCat"></span><span class="value" id="mVal"></span><span class="chip" id="mTime"></span></div>
+      <div class="mystery" id="mystery"><span class="q">؟</span><b id="mName">من أنا؟</b></div>
+      <div class="clues" id="clues"></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="side" id="side"></div>
+  </div>
+  <div class="ctrls"><button class="room-chip" id="roomChip"><span class="dot"></span><span id="roomLbl">📱 إظهار رمز الغرفة</span><b id="roomCode"></b></button></div>
+</section>
+
+<section id="presenter" class="screen">
+  <div class="pwr">
+    <div class="ptop"><div class="logo">من أنا؟</div><div class="room-chip" id="pChip"><span class="dot"></span><span id="pChipTxt">غير متصل</span></div></div>
+    <div class="pcard pjoin" id="pJoin">
+      <h2>مقدّم المسابقة</h2>
+      <p>اكتب رمز الغرفة الظاهر أسفل شاشة المسابقة</p>
+      <input class="pcode" id="pCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      <div class="pmsg" id="pMsg"></div>
+      <button class="btn-main" id="pGo">اتصال</button>
+      <button class="btn-alt" id="pExit">رجوع</button>
+    </div>
+    <div class="plive" id="pLive">
+      <div class="pcard" id="pTop"></div>
+      <div class="pteams" id="pTeams"></div>
+      <div class="pact" id="pAct"></div>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="joinModal">
+  <div class="mcard">
+    <h2 style="color:var(--ink)">📱 جوال يطلب الدخول كمقدّم المسابقة</h2>
+    <p>اسمح فقط إذا كان هذا جوال المشرف — تأكد أن رمز الجهاز نفسه الظاهر على جواله:</p>
+    <div class="join-dev" id="joinDev"></div>
+    <div class="join-tag" id="joinTag">----</div>
+    <div class="mbtns"><button class="btn primary" id="joinOk">سماح</button><button class="btn" id="joinNo">رفض</button></div>
+  </div>
+</div>
+<div class="modal" id="endModal">
+  <div class="mcard" id="endCard">
+    <div style="font-size:54px">🏆</div>
+    <h2 id="endTitle">الفوز لفريق</h2>
+    <div class="win-name" id="endName"></div>
+    <div class="rank" id="endRank"></div>
+    <div class="mbtns"><span class="wait">📱 المقدّم يبدأ مسابقة جديدة من جواله</span><button class="btn" id="toSetup">إعداد جديد</button></div>
+  </div>
+</div>
+<div class="modal" id="confirmModal">
+  <div class="mcard"><h2 style="color:var(--ink)" id="cfT"></h2><p id="cfP"></p>
+    <div class="mbtns"><button class="btn primary" id="cfYes">نعم</button><button class="btn" id="cfNo">إلغاء</button></div></div>
+</div>
+<canvas id="confetti"></canvas>
+
+<script src="../assets/pray.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= الشخصيات: 5 تلميحات من العام إلى الخاص ================= */
+const FIGURES = [
+ {c:'prophets', a:'نوح عليه السلام', h:['أنا نبي من أولي العزم من الرسل','دعوت قومي ليلًا ونهارًا سرًّا وجهارًا','لبثت في قومي ألف سنة إلا خمسين عامًا','أمرني الله أن أصنع شيئًا عظيمًا بأعين الله ووحيه','حملت معي من كل زوجين اثنين']},
+ {c:'prophets', a:'يوسف عليه السلام', h:['أنا نبي، وأبي نبي، وجدي نبي','رأيت في منامي أحد عشر كوكبًا والشمس والقمر','حسدني إخوتي فألقوني في البئر','دخلت السجن ظلمًا وفسّرت فيه الرؤى','صرت على خزائن مصر']},
+ {c:'prophets', a:'موسى عليه السلام', h:['وُلدت في مصر في زمن كان يُقتل فيه الأطفال','ألقتني أمي في اليم فالتقطني آل فرعون','كلّمني الله تكليمًا','ضربت البحر بعصاي فانفلق','أخي هارون كان وزيري']},
+ {c:'prophets', a:'إبراهيم عليه السلام', h:['أنا من أولي العزم ويُلقّبني الناس بأبي الأنبياء','حطّمت الأصنام وتركت كبيرها','أُلقيت في النار فكانت بردًا وسلامًا','رفعت قواعد البيت مع ابني إسماعيل','لقبي خليل الرحمن']},
+ {c:'prophets', a:'يونس عليه السلام', h:['سُمّيت باسمي سورة في القرآن','أُرسلت إلى قوم في نينوى','خرجت من قومي مغاضبًا','التقمني الحوت','دعوت: لا إله إلا أنت سبحانك إني كنت من الظالمين']},
+ {c:'prophets', a:'سليمان عليه السلام', h:['ورثت الملك والنبوة عن أبي','سخّر الله لي الريح والجن','علّمني الله منطق الطير','سمعت نملة تحذّر قومها فتبسّمت','جاءني الهدهد بخبر ملكة سبأ']},
+ {c:'sahaba', a:'أبو بكر الصديق', h:['أنا أول من أسلم من الرجال الأحرار','أنفقت مالي كله في سبيل الله','صحبت النبي ﷺ في الغار يوم الهجرة','تولّيت الخلافة بعد وفاة النبي ﷺ','لقبي الصدّيق']},
+ {c:'sahaba', a:'عمر بن الخطاب', h:['كنت شديدًا على المسلمين قبل إسلامي','أعزّ الله الإسلام بإسلامي','في خلافتي فُتحت القدس وبلاد فارس','بدأت العمل بالتاريخ الهجري','لقبي الفاروق']},
+ {c:'sahaba', a:'عثمان بن عفان', h:['كنت تاجرًا غنيًا من بني أمية','جهّزت جيش العسرة','اشتريت بئر رومة وجعلتها للمسلمين','جمعت الناس على مصحف واحد','لقبي ذو النورين']},
+ {c:'sahaba', a:'علي بن أبي طالب', h:['أنا أول من أسلم من الصبيان','نمت في فراش النبي ﷺ ليلة الهجرة','فتح الله على يدي حصون خيبر','زوجتي فاطمة بنت رسول الله ﷺ','أنا رابع الخلفاء الراشدين']},
+ {c:'sahaba', a:'خالد بن الوليد', h:['قاتلت المسلمين يوم أحد','أسلمت قبل فتح مكة','قدت المسلمين في مؤتة بعد استشهاد الأمراء الثلاثة','انتصرت على الروم في اليرموك','لقبي سيف الله المسلول']},
+ {c:'sahaba', a:'بلال بن رباح', h:['كنت عبدًا في مكة','عذّبني سيدي أمية بن خلف في الرمضاء','كنت أقول تحت العذاب: أحدٌ أحد','اشتراني أبو بكر وأعتقني','أنا مؤذن رسول الله ﷺ']},
+ {c:'sahaba', a:'سلمان الفارسي', h:['جئت من بلاد فارس','تنقّلت بين البلاد والأديان بحثًا عن الحق','بِعت عبدًا حتى وصلت إلى المدينة','أعانني النبي ﷺ والصحابة على عتقي','أشرت بحفر الخندق']},
+ {c:'sahaba', a:'مصعب بن عمير', h:['كنت أنعم فتيان مكة وأحسنهم لباسًا','تركت النعيم لأجل الإسلام','أرسلني النبي ﷺ أول سفير إلى المدينة','حملت لواء المسلمين يوم أحد','استُشهدت ولم يجدوا ما يكفّنونني به إلا بردة قصيرة']},
+ {c:'sahaba', a:'أبو هريرة', h:['أسلمت عام خيبر','لازمت النبي ﷺ ملازمة شديدة','دعا لي النبي ﷺ فما نسيت شيئًا سمعته','أنا أكثر الصحابة رواية للحديث','كُنيت بهرة صغيرة كنت أحملها']},
+ {c:'sahaba', a:'عائشة بنت أبي بكر', h:['أنا أم من أمهات المؤمنين','أبي أول الخلفاء الراشدين','نزلت براءتي في القرآن','كنت من أكثر الصحابة رواية للحديث وأعلمهم بالفقه','لقبي الصدّيقة بنت الصدّيق']},
+ {c:'sahaba', a:'خديجة بنت خويلد', h:['كنت تاجرة شريفة في مكة','عمل النبي ﷺ في تجارتي قبل البعثة','كنت أول من آمن به','لم يتزوج عليّ في حياتي','أرسل الله لي السلام مع جبريل']},
+ {c:'ulama', a:'الإمام البخاري', h:['وُلدت في مدينة من بلاد ما وراء النهر','رحلت سنين طويلة في طلب الحديث','اشترطت في كتابي أشد الشروط في قبول الرواية','ألّفت أصح كتاب بعد القرآن الكريم','اسم كتابي «الجامع الصحيح»']},
+ {c:'ulama', a:'ابن سينا', h:['طبيب وفيلسوف عاش في القرن الرابع والخامس الهجري','حفظت القرآن وأنا صغير','عالجت أمير بخارى فأذن لي بمكتبته','ألّفت كتاب «الشفاء» في الفلسفة','اشتهرت بكتاب «القانون في الطب»']},
+ {c:'ulama', a:'الخوارزمي', h:['عالم عشت في بغداد في عهد المأمون','عملت في بيت الحكمة','اشتُق من اسمي مصطلح «الخوارزميات»','ألّفت كتابًا في «الجبر والمقابلة»','أُعدّ مؤسس علم الجبر']},
+ {c:'ulama', a:'أحمد بن حنبل', h:['وُلدت في بغداد','رحلت إلى اليمن والحجاز في طلب الحديث','ألّفت كتاب «المسند»','صبرت على السجن والضرب في محنة خلق القرآن','أنا آخر الأئمة الأربعة']},
+ {c:'ulama', a:'ابن بطوطة', h:['وُلدت في مدينة طنجة','خرجت للحج فطالت رحلتي سنين','زرت الهند والصين وجزر المالديف','أمضيت قرابة ثلاثين سنة مسافرًا','أشهر رحالة في التاريخ الإسلامي']},
+ {c:'leaders', a:'صلاح الدين الأيوبي', h:['وُلدت في تكريت','كنت وزيرًا ثم سلطانًا على مصر','أسست الدولة الأيوبية','انتصرت على الصليبيين في حطين','حرّرت القدس سنة 583هـ']},
+ {c:'leaders', a:'محمد الفاتح', h:['سلطان عثماني تولّيت الحكم شابًا','بنيت قلعة روملي حصار','نقلت السفن برًّا إلى القرن الذهبي','فتحت مدينة عظيمة سنة 857هـ','فتحت القسطنطينية']},
+ {c:'leaders', a:'طارق بن زياد', h:['قائد أمازيغي مسلم','كنت واليًا على طنجة','عبرت البحر بجيش المسلمين سنة 92هـ','سُمّي جبل ومضيق باسمي','فتحت الأندلس']},
+ {c:'leaders', a:'عمر بن عبد العزيز', h:['خليفة من بني أمية','أمي من نسل عمر بن الخطاب','حكمت نحو سنتين ونصف فقط','ردَدتُ المظالم وعمّ العدل في عهدي','يلقبونني خامس الخلفاء الراشدين']},
+ {c:'leaders', a:'قطز', h:['سلطان مملوكي','حكمت مصر في وقت عصيب','واجهت أعظم خطر هدد المسلمين في زمني','صرخت في المعركة: واإسلاماه','انتصرت على المغول في عين جالوت']},
+ {c:'places', a:'مكة المكرمة', h:['أنا مدينة في وادٍ غير ذي زرع','وُلد فيّ النبي ﷺ','فيّ بئر زمزم','فيّ أول بيت وُضع للناس','إليّ يتجه المسلمون في صلاتهم']},
+ {c:'places', a:'المدينة المنورة', h:['كان اسمي القديم يثرب','هاجر إليّ النبي ﷺ','فيّ أول مسجد بُني في الإسلام','فيّ قبر النبي ﷺ','لقبي طيبة الطيبة']},
+ {c:'places', a:'القدس', h:['أنا مدينة مباركة في بلاد الشام','كنت القبلة الأولى للمسلمين','إليّ كان الإسراء','فتحني عمر بن الخطاب','فيّ المسجد الأقصى']},
+ {c:'places', a:'بغداد', h:['بناني خليفة عباسي','سُمّيت «مدينة السلام»','يمر بي نهر دجلة','كان فيّ بيت الحكمة','دمّرني المغول سنة 656هـ']},
+ {c:'places', a:'قرطبة', h:['أنا مدينة في الأندلس','يمر بي نهر الوادي الكبير','كنت عاصمة الأمويين في الأندلس','فيّ جامع عظيم من أشهر مساجد العالم','وُلد فيّ ابن رشد']},
+];
+const CATS = [ {id:'prophets', name:'الأنبياء'}, {id:'sahaba', name:'الصحابة'}, {id:'ulama', name:'العلماء'}, {id:'leaders', name:'القادة'}, {id:'places', name:'الأماكن'} ];
+const VALUES = [50,40,30,20,10];
+const TCOL = ['#2b7fff','#ef3b4f','#16a34a','#f59e0b','#8b5cf6','#0ea5a4'];
+const DEF_NAMES = ['الأذكياء','الأقوياء','النجوم','الأبطال','الفرسان','الرواد'];
+
+const S = { n:2, names:DEF_NAMES.slice(), cats:CATS.map(c => c.id), rounds:8, time:15,
+  teams:[], deck:[], round:0, cur:null, shown:1, out:[], phase:'play', verdict:'', ok:false, t:0, timer:0, paused:false, over:false, used:new Set() };
+// phase: play | done
+
+/* الإعداد */
+function drawTeams(){ $('#teamN').textContent = S.n; $('#teams').innerHTML = Array.from({length:S.n}, (_,i) => `<label class="team-in" style="--tc:${TCOL[i]}"><i></i><input data-i="${i}" maxlength="18" value="${esc(S.names[i])}"></label>`).join(''); }
+$('#teams').addEventListener('input', e => { if (e.target.dataset.i) S.names[+e.target.dataset.i] = e.target.value; });
+$('#teamStep').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.n = Math.max(2, Math.min(6, S.n + +b.dataset.d)); drawTeams(); });
+function drawCats(){ $('#cats').innerHTML = CATS.map(c => `<button class="cat ${S.cats.includes(c.id) ? 'sel' : ''}" data-id="${c.id}">${c.name} <small>(${FIGURES.filter(f => f.c === c.id).length})</small></button>`).join(''); }
+$('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); if (!b) return; const id = b.dataset.id;
+  if (S.cats.includes(id)) { if (S.cats.length > 1) S.cats = S.cats.filter(x => x !== id); } else S.cats.push(id); drawCats(); });
+$('#roundStep').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.rounds = Math.max(1, Math.min(30, S.rounds + +b.dataset.d)); $('#roundN').textContent = S.rounds; });
+$('#timeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.time = +b.dataset.v; $('#timeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'setup') requestAnimationFrame(fitSetup); }
+function fitSetup(){ const sc = $('#setup'), c = $('#setupCard'); c.style.transform = `scale(${Math.min(1,(sc.clientWidth-32)/c.offsetWidth,(sc.clientHeight-32)/c.offsetHeight)})`; }
+{ const ro = new ResizeObserver(fitSetup); ro.observe($('#setup')); ro.observe($('#setupCard')); }
+if (document.fonts) document.fonts.ready.then(fitSetup);
+drawTeams(); drawCats();
+$('#startBtn').onclick = () => { newMatch(); show('game'); startRoom(); };
+
+/* منطق اللعبة */
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function newMatch(){
+  S.teams = Array.from({length:S.n}, (_,i) => ({ name:(S.names[i]||'').trim() || DEF_NAMES[i], c:TCOL[i], score:0 }));
+  let pool = FIGURES.map((f,i) => ({...f, i})).filter(f => S.cats.includes(f.c) && !S.used.has(f.i));
+  if (pool.length < S.rounds){ S.used.clear(); pool = FIGURES.map((f,i) => ({...f, i})).filter(f => S.cats.includes(f.c)); }
+  S.deck = shuffle(pool).slice(0, S.rounds);
+  S.round = 0; S.over = false; stopConfetti(); $('#endModal').classList.remove('on');
+  nextRound();
+}
+function nextRound(){
+  if (S.round >= S.deck.length){ endMatch(); return; }
+  S.cur = S.deck[S.round++]; S.used.add(S.cur.i);
+  S.shown = 1; S.out = []; S.phase = 'play'; S.verdict = ''; S.ok = false; S.winner = -1;
+  render(true); startTimer();
+}
+const value = () => VALUES[Math.min(S.shown, 5) - 1];
+function render(fresh){
+  const f = S.cur; if (!f) return;
+  $('#mRound').textContent = `الجولة ${S.round} من ${S.deck.length}`;
+  $('#mCat').textContent = CATS.find(c => c.id === f.c).name;
+  $('#mVal').innerHTML = S.phase === 'play' ? `${value()} <small>نقطة</small>` : '—';
+  const my = $('#mystery'); my.classList.toggle('solved', S.phase === 'done' && S.ok);
+  $('#mName').textContent = S.phase === 'done' ? f.a : 'من أنا؟';
+  const prev = fresh ? 0 : $('#clues').childElementCount ? [...$('#clues').children].filter(x => !x.classList.contains('hidden')).length : 0;
+  $('#clues').innerHTML = f.h.map((t,k) => k < S.shown || S.phase === 'done'
+      ? `<div class="clue ${k >= prev && k < S.shown ? 'new' : ''}"><i>${k+1}</i><span>${esc(t)}</span></div>`
+      : `<div class="clue hidden"><i>${k+1}</i><span>تلميح مخفي · ${VALUES[k]} نقطة</span></div>`).join('');
+  const v = $('#verdict'); v.textContent = S.verdict; v.className = 'verdict ' + (S.phase === 'done' ? (S.ok ? 'ok' : 'no') : '');
+  $('#side').innerHTML = S.teams.map((t,i) => `<div class="tm ${S.out.includes(i) ? 'out' : ''} ${S.winner === i ? 'win' : ''}" style="--tc:${t.c}"><div class="nm"><i></i>${esc(t.name)}</div><div class="sc">${t.score}</div></div>`).join('');
+  drawT();
+}
+function revealNext(auto){
+  if (S.phase !== 'play') return;
+  if (S.shown < 5){ S.shown++; tone(auto ? 520 : 660,.12); render(); startTimer(); }
+  else { stopTimer(); reveal('⏰ انتهت التلميحات — لم يعرفها أحد'); }
+}
+function correct(i){
+  if (S.phase !== 'play' || !S.teams[i] || S.out.includes(i)) return;
+  stopTimer(); const pts = value(); S.teams[i].score += pts; S.winner = i;
+  S.phase = 'done'; S.ok = true; S.verdict = `✓ ${S.teams[i].name} عرفها من التلميح ${S.shown} — +${pts}`;
+  tone(880,.12); setTimeout(() => tone(1320,.2),120); render();
+}
+function wrong(i){
+  if (S.phase !== 'play' || !S.teams[i] || S.out.includes(i)) return;
+  S.out.push(i); tone(200,.35,'sawtooth');
+  if (S.out.length >= S.teams.length){ stopTimer(); reveal('✗ أخطأت كل الفرق'); return; }
+  render();
+}
+function reveal(msg){ S.phase = 'done'; S.ok = false; S.verdict = msg || 'كُشفت الإجابة'; stopTimer(); render(); }
+function adjust(i, d){ if (S.teams[i]){ S.teams[i].score += d; render(); } }
+function endMatch(){
+  S.over = true; stopTimer();
+  const r = S.teams.map((t,i) => ({...t, i})).sort((a,b) => b.score - a.score), tie = r.length > 1 && r[0].score === r[1].score;
+  $('#endCard').style.setProperty('--wc', tie ? 'var(--accent1)' : r[0].c);
+  $('#endTitle').textContent = tie ? 'انتهت المسابقة بالتعادل' : 'انتهت المسابقة — الفوز لفريق';
+  $('#endName').textContent = tie ? 'تعادل!' : r[0].name;
+  $('#endRank').innerHTML = r.map((t,k) => `<div style="color:${t.c}"><span>${k+1}. ${esc(t.name)}</span><span>${t.score}</span></div>`).join('');
+  $('#endModal').classList.add('on'); confetti(tie ? ['#7c6cf2','#f472b6','#3fb6a8'] : [r[0].c,'#f472b6','#ffffff']);
+}
+$('#toSetup').onclick = () => { $('#endModal').classList.remove('on'); stopConfetti(); stopTimer(); show('setup'); };
+function confirmBox(t, p, yes){ $('#cfT').textContent = t; $('#cfP').textContent = p; $('#confirmModal').classList.add('on'); $('#cfYes').onclick = () => { $('#confirmModal').classList.remove('on'); yes(); }; }
+$('#cfNo').onclick = () => $('#confirmModal').classList.remove('on');
+
+/* المؤقت: عند انتهائه يُكشف التلميح التالي */
+function startTimer(){ stopTimer(); if (!S.time || S.phase !== 'play'){ drawT(); return; } S.t = S.time; drawT();
+  S.timer = setInterval(() => { if (S.paused) return; S.t--; if (S.t <= 3 && S.t > 0) tone(600,.08); if (S.t <= 0){ revealNext(true); } drawT(); }, 1000); }
+function stopTimer(){ clearInterval(S.timer); S.timer = 0; }
+function drawT(){ const m = $('#mTime'); if (!S.time || S.phase !== 'play'){ m.style.display = 'none'; return; } m.style.display = ''; m.textContent = `⏱ ${S.t}${S.paused ? ' ⏸' : ''}`; }
+if (window.BadirPray){ BadirPray.onStart(() => { S.paused = true; drawT(); }); BadirPray.onEnd(() => { S.paused = false; drawT(); }); }
+
+/* صوت */
+let actx = null;
+function tone(f, d, type){ try { actx ||= new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(.18, actx.currentTime+.01); g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+d);
+  o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+d+.02); } catch(e){} }
+
+/* كونفيتي */
+const cv = $('#confetti'), ctx = cv.getContext('2d'); let parts = [], cfRaf = 0, until = 0, cols = [], lt = 0;
+function confetti(c){ cols = c; const d = Math.min(devicePixelRatio||1,2); cv.width = innerWidth*d; cv.height = innerHeight*d; ctx.setTransform(d,0,0,d,0,0); until = performance.now()+3800; if (!cfRaf){ lt = performance.now(); cfRaf = requestAnimationFrame(cf); } }
+function cf(t){ const dt = Math.min(.05,(t-lt)/1000); lt = t;
+  if (t < until) for (let i=0;i<Math.max(2,innerWidth/180|0);i++) parts.push({x:Math.random()*innerWidth,y:-20,vx:(Math.random()-.5)*120,vy:120+Math.random()*180,w:6+Math.random()*7,h:9+Math.random()*10,a:Math.random()*6,va:(Math.random()-.5)*10,f:Math.random()*6,vf:4+Math.random()*6,c:cols[Math.random()*cols.length|0]});
+  ctx.clearRect(0,0,innerWidth,innerHeight); parts = parts.filter(p => p.y < innerHeight+30);
+  for (const p of parts){ p.vy += 60*dt; p.x += (p.vx+Math.sin(p.f)*40)*dt; p.y += p.vy*dt; p.a += p.va*dt; p.f += p.vf*dt;
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.a); ctx.scale(1,Math.cos(p.f)); ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); }
+  if (parts.length || t < until) cfRaf = requestAnimationFrame(cf); else { cfRaf = 0; ctx.clearRect(0,0,innerWidth,innerHeight); } }
+function stopConfetti(){ until = 0; parts = []; if (cfRaf) cancelAnimationFrame(cfRaf); cfRaf = 0; ctx.clearRect(0,0,cv.width,cv.height); }
+
+/* ================= غرفة المقدّم (WebRTC عبر PeerJS) — نفس نظام ألعاب بادر ================= */
+const PEER_SRC = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', PREFIX = 'badir-whoami-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const peerOpts = () => { const m = new URLSearchParams(location.search).get('peer'); if (!m) return {debug:0}; const [host,port] = m.split(':'); return {host, port:+port||9000, path:'/', secure:false, debug:0}; };
+let lib = null;
+const loadPeer = () => window.Peer ? Promise.resolve() : (lib ||= new Promise((ok,no) => { const s = document.createElement('script'); s.src = PEER_SRC; s.onload = ok; s.onerror = () => { lib = null; no(); }; document.head.appendChild(s); }));
+const newCode = () => Array.from({length:4}, () => ABC[Math.random()*ABC.length|0]).join('');
+const devTag = t => (t||'').replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase() || '----';
+const R = { peer:null, code:'', conn:null, token:'', seen:0, approved:new Set(), pending:null, show:false, last:'', tries:0 };
+function chip(st){ const c = $('#roomChip'); c.classList.toggle('on', st==='on'); c.classList.toggle('err', st==='err'); }
+function drawCode(){ const on = R.conn && R.conn.open; $('#roomCode').textContent = on ? '' : (R.show && R.code ? R.code : ''); $('#roomLbl').textContent = on ? '📱 المقدّم متصل' : (R.show ? '📱 الغرفة' : '📱 إظهار رمز الغرفة'); }
+function startRoom(){ if (R.peer && !R.peer.destroyed) return; loadPeer().then(() => openRoom(newCode())).catch(() => { chip('err'); $('#roomLbl').textContent = '📱 الربط يحتاج إنترنت'; }); }
+function openRoom(code){
+  const peer = new Peer(PREFIX + code, peerOpts()); R.peer = peer;
+  peer.on('open', () => { R.code = code; R.tries = 0; drawCode(); chip(R.conn && R.conn.open ? 'on' : ''); });
+  peer.on('connection', conn => {
+    const token = (conn.metadata && conn.metadata.token) || '';
+    conn.on('open', () => {
+      const alive = R.conn && R.conn.open && R.conn !== conn && Date.now() - R.seen < 8000;
+      const reject = k => { try { conn.send(JSON.stringify({k})); } catch(e){} setTimeout(() => { try { conn.close(); } catch(e){} }, 400); };
+      if (alive && token !== R.token) return reject('busy');
+      if (R.approved.has(token)) return accept(conn, token);
+      if (R.pending) return reject('busy');
+      R.pending = { conn, token };
+      try { conn.send(JSON.stringify({k:'wait', tag:devTag(token)})); } catch(e){}
+      $('#joinTag').textContent = devTag(token); $('#joinDev').textContent = conn.metadata && conn.metadata.dev ? String(conn.metadata.dev).slice(0,80) : 'نوع الجهاز غير معروف';
+      $('#joinModal').classList.add('on');
+    });
+    conn.on('data', d => { if (R.conn === conn) onCmd(d); });
+    conn.on('close', () => { if (R.pending && R.pending.conn === conn){ R.pending = null; $('#joinModal').classList.remove('on'); } if (R.conn === conn){ R.conn = null; R.token = ''; chip(''); drawCode(); } });
+  });
+  peer.on('disconnected', () => { chip('err'); setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch(e){} }, Math.min(15000, 2000*(++R.tries))); });
+  peer.on('error', e => { if (e.type === 'unavailable-id'){ try { peer.destroy(); } catch(_){}; openRoom(newCode()); } else if (/network|server-error|socket-error/.test(e.type)) chip('err'); });
+  setInterval(push, 400);
+}
+function accept(conn, token){ if (R.conn && R.conn !== conn) try { R.conn.close(); } catch(e){} R.conn = conn; R.token = token; R.seen = Date.now(); R.approved.add(token); R.show = false; R.last = ''; drawCode(); chip('on'); push(); }
+$('#joinOk').onclick = () => { const p = R.pending; R.pending = null; $('#joinModal').classList.remove('on'); if (p && p.conn.open) accept(p.conn, p.token); };
+$('#joinNo').onclick = () => { const p = R.pending; R.pending = null; $('#joinModal').classList.remove('on'); if (!p) return; try { p.conn.send(JSON.stringify({k:'denied'})); } catch(e){} setTimeout(() => { try { p.conn.close(); } catch(e){} }, 300); };
+$('#roomChip').onclick = () => { if (!R.conn || !R.conn.open){ R.show = !R.show; drawCode(); return; }
+  confirmBox('فصل مقدّم المسابقة؟', 'يقدر بعدها مقدّم آخر يطلب الدخول بالرمز.', () => { const c = R.conn; try { c.send(JSON.stringify({k:'kicked'})); } catch(e){} R.approved.delete(R.token); R.conn = null; R.token = ''; setTimeout(() => { try { c.close(); } catch(e){} }, 300); chip(''); drawCode(); }); };
+
+
+function push(){
+  if (!R.conn || !R.conn.open || !S.cur) return;
+  const st = JSON.stringify({ k:'state', teams:S.teams, round:S.round, total:S.deck.length, cat:CATS.find(c => c.id === S.cur.c).name, a:S.cur.a, h:S.cur.h,
+    shown:S.shown, out:S.out, phase:S.phase, verdict:S.verdict, ok:S.ok, val:value(), t:S.t, time:S.time, paused:S.paused, over:S.over, pray: window.BadirPray ? BadirPray.current() : null });
+  if (st === R.last) return; R.last = st; try { R.conn.send(st); } catch(e){}
+}
+function onCmd(raw){
+  let m; try { m = JSON.parse(raw); } catch(e){ return; }
+  R.seen = Date.now(); if (m.k === 'ping' || !$('#game').classList.contains('on') || document.querySelector('#confirmModal.on')) return;
+  if (m.k === 'clue') revealNext(false); else if (m.k === 'ok') correct(+m.i); else if (m.k === 'no') wrong(+m.i);
+  else if (m.k === 'reveal') reveal('كُشفت الإجابة'); else if (m.k === 'next') nextRound(); else if (m.k === 'adj') adjust(+m.i, +m.d);
+  else if (m.k === 'pause'){ S.paused = !S.paused; drawT(); } else if (m.k === 'end') endMatch(); else if (m.k === 'again') newMatch();
+  R.last = ''; push();
+}
+
+/* ---------- جهة المقدّم ---------- */
+const P = { peer:null, conn:null, code:'', st:null, want:false, hb:0, to:0, retry:0, dev:'',
+  token: Array.from(crypto.getRandomValues(new Uint8Array(8)), x => x.toString(36).padStart(2,'0')).join('') };
+(async () => { try { const ua = navigator.userAgent; let model = '', os = '';
+  const ios = ua.match(/(iPhone|iPad).*?OS (\d+)[_.](\d+)/), and = ua.match(/Android (\d+(?:\.\d+)?)(?:; ([^;)]+))?/);
+  if (ios){ model = ios[1]; os = 'iOS ' + ios[2] + '.' + ios[3]; } else if (and){ os = 'Android ' + and[1]; if (and[2] && and[2].trim() !== 'K') model = and[2].trim(); }
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues){ const h = await navigator.userAgentData.getHighEntropyValues(['model']); if (h.model) model = h.model; }
+  const br = /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : '';
+  P.dev = [model, os, br].filter(Boolean).join(' · '); } catch(e){} })();
+const pChip = (st, t) => { const c = $('#pChip'); c.classList.toggle('on', st==='on'); c.classList.toggle('err', st==='err'); $('#pChipTxt').textContent = t; };
+const pMsg = t => $('#pMsg').textContent = t || '';
+$('#presenterBtn').onclick = () => { show('presenter'); setTimeout(() => $('#pCode').focus(), 50); };
+$('#pExit').onclick = () => { pStop(''); try { P.peer && P.peer.destroy(); } catch(e){} P.peer = null; show('setup'); };
+$('#pCode').addEventListener('input', e => e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4));
+$('#pCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#pGo').click(); });
+$('#pGo').onclick = () => { const c = $('#pCode').value.trim(); if (!/^[A-Z]{4}$/.test(c)) return pMsg('الرمز 4 حروف إنجليزية');
+  P.code = c; P.want = true; pMsg('جارٍ الاتصال…'); pChip('', 'جارٍ الاتصال…'); loadPeer().then(pConnect).catch(() => pMsg('تعذّر تحميل أداة الربط — تأكد من الإنترنت')); };
+function pConnect(){
+  if (!P.want) return;
+  const go = () => {
+    const conn = P.peer.connect(PREFIX + P.code, { reliable:true, metadata:{ token:P.token, dev:P.dev } }); P.conn = conn;
+    P.to = setTimeout(() => { if (!conn.open){ try { conn.close(); } catch(e){} pStop('لم تستجب الشاشة — تأكد من الرمز وأن المسابقة مفتوحة'); } }, 15000);
+    conn.on('open', () => { clearTimeout(P.to); P.retry = 0; clearInterval(P.hb); P.hb = setInterval(() => { if (conn.open) try { conn.send('{"k":"ping"}'); } catch(e){} }, 2000); });
+    conn.on('data', d => { let m; try { m = JSON.parse(d); } catch(e){ return; }
+      if (m.k === 'wait'){ clearTimeout(P.to); pMsg('بانتظار موافقة الشاشة… رمز جهازك: ' + m.tag); return; }
+      if (m.k === 'denied'){ P.conn = null; return pStop('رفضت الشاشة طلب الدخول'); }
+      if (m.k === 'busy'){ P.conn = null; return pStop('يوجد مقدّم متصل بهذه الغرفة الآن'); }
+      if (m.k === 'kicked'){ P.conn = null; return pStop('تم فصلك من الشاشة'); }
+      if (m.k === 'state'){ if (!P.st){ pChip('on', 'متصل · ' + P.code); pMsg(''); $('#pJoin').style.display = 'none'; $('#pLive').classList.add('on'); } P.st = m; pRender(); } });
+    conn.on('close', () => { if (P.conn !== conn) return; clearInterval(P.hb);
+      if (P.want && P.st){ pChip('err','غير متصل'); pMsg('انقطع الاتصال — نعيد المحاولة…'); setTimeout(pConnect, Math.min(8000, 1500*(++P.retry))); } else pStop('انقطع الاتصال'); });
+  };
+  if (P.peer && !P.peer.destroyed && P.peer.open) return go();
+  try { P.peer && P.peer.destroy(); } catch(e){}
+  P.peer = new Peer(peerOpts()); P.peer.on('open', go);
+  P.peer.on('error', e => { if (e.type === 'peer-unavailable') pStop('لا توجد شاشة بهذا الرمز'); else if (!P.st) pStop('تعذّر الاتصال بخادم الربط'); });
+}
+function pStop(msg){ P.want = false; clearInterval(P.hb); clearTimeout(P.to); P.st = null; $('#pLive').classList.remove('on'); $('#pJoin').style.display = ''; pChip('err','غير متصل'); pMsg(msg); }
+const pSend = (k, x) => { if (P.conn && P.conn.open) try { P.conn.send(JSON.stringify(Object.assign({k}, x||{}))); } catch(e){} };
+
+
+function pRender(){
+  const s = P.st, T = s.teams;
+  const pray = s.pray ? `<div style="padding:8px;margin-bottom:6px;border-radius:12px;background:rgba(111,99,230,.14);text-align:center;font-weight:800">🕌 حان الآن وقت صلاة ${esc(s.pray)} — الرياض</div>` : '';
+  if (s.over){ $('#pTop').innerHTML = pray + '<div style="text-align:center;font-weight:900;font-size:18px">🏆 انتهت المسابقة</div>'; $('#pTeams').innerHTML = ''; $('#pAct').innerHTML = '<button class="btn primary wide" data-k="again">مسابقة جديدة</button>'; return; }
+  $('#pTop').innerHTML = pray + `<div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span>الجولة ${s.round}/${s.total} · ${esc(s.cat)}</span><span>${s.phase === 'play' ? `<b>${s.val}</b> نقطة` : ''}</span>${s.time && s.phase === 'play' ? `<span data-k="pause" style="cursor:pointer">⏱ ${s.t}${s.paused ? ' ⏸' : ''}</span>` : ''}</div>
+    <div class="pans" style="margin-top:6px"><small>الإجابة (تظهر لك فقط)</small><b>${esc(s.a)}</b></div>
+    ${s.h.map((t,k) => `<div class="pclue ${k < s.shown ? '' : 'off'}">${k+1}. ${esc(t)}</div>`).join('')}
+    ${s.verdict ? `<div class="verdict ${s.phase === 'done' ? (s.ok ? 'ok' : 'no') : ''}" style="margin-top:6px">${esc(s.verdict)}</div>` : ''}`;
+  $('#pTeams').innerHTML = T.map((t,i) => { const out = s.out.includes(i);
+    return `<div class="pteam ${out ? 'out' : ''}" style="--tc:${t.c}"><div class="h"><i></i><span>${esc(t.name)}</span><button class="btn" style="padding:2px 8px" data-adj="${i}" data-d="-10">−</button><b>${t.score}</b><button class="btn" style="padding:2px 8px" data-adj="${i}" data-d="10">+</button></div>
+      ${s.phase === 'play' && !out ? `<div class="a"><button class="btn ok" data-ok="${i}">✓ صحيحة</button><button class="btn no" data-no="${i}">✗ خاطئة</button></div>` : ''}</div>`; }).join('');
+  $('#pAct').innerHTML = s.phase === 'play'
+    ? `<button class="btn primary" data-k="clue" ${s.shown >= 5 ? 'disabled' : ''}>التلميح التالي ←</button><button class="btn" data-k="reveal">كشف الإجابة</button><button class="btn wide" data-k="end">إنهاء المسابقة</button>`
+    : `<button class="btn primary wide" data-k="next">${s.round >= s.total ? 'النتيجة النهائية 🏆' : 'الجولة التالية ←'}</button><button class="btn wide" data-k="end">إنهاء المسابقة</button>`;
+}
+document.querySelector('#pLive').addEventListener('click', e => {
+  const ok = e.target.closest('[data-ok]'); if (ok) return pSend('ok', { i:+ok.dataset.ok });
+  const no = e.target.closest('[data-no]'); if (no) return pSend('no', { i:+no.dataset.no });
+  const a = e.target.closest('[data-adj]'); if (a) return pSend('adj', { i:+a.dataset.adj, d:+a.dataset.d });
+  const b = e.target.closest('[data-k]'); if (!b || b.disabled) return;
+  if (b.dataset.k === 'end' && !confirm('إنهاء المسابقة وعرض النتيجة؟')) return;
+  pSend(b.dataset.k);
+});
+})();
+</script>
+</body>
+</html>

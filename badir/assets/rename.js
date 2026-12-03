@@ -53,11 +53,11 @@
     img.onload = function(){
       var hero = document.querySelector('.hero');
       if (hero){ var h = document.createElement('img'); h.src = LOGO; h.alt = 'مدرسة جامع الحوامي'; h.className = 'hawami-logo';
-        h.setAttribute('style','display:block;margin:0 auto 2px;height:clamp(50px,7vh,84px);width:auto;border-radius:12px;padding:3px 6px;background:rgba(255,255,255,.92)'); hero.insertBefore(h, hero.firstChild); undo.push([h, '__remove']); }
+        h.setAttribute('style','display:block;margin:0 auto 2px;height:clamp(50px,7vh,84px);width:auto;border-radius:12px;'); hero.insertBefore(h, hero.firstChild); undo.push([h, '__remove']); }
       document.querySelectorAll('#setupCard').forEach(function(card){ var c = document.createElement('img'); c.src = LOGO; c.alt = 'مدرسة جامع الحوامي'; c.className = 'hawami-logo';
-        c.setAttribute('style','display:block;margin:0 auto 6px;height:84px;width:auto;border-radius:14px;padding:4px 8px;background:rgba(255,255,255,.92)'); card.insertBefore(c, card.firstChild); undo.push([c, '__remove']); });
+        c.setAttribute('style','display:block;margin:0 auto 6px;height:84px;width:auto;border-radius:14px;'); card.insertBefore(c, card.firstChild); undo.push([c, '__remove']); });
       var corner = document.createElement('img'); corner.src = LOGO; corner.alt = 'مدرسة جامع الحوامي'; corner.className = 'hawami-logo';
-      corner.setAttribute('style','position:fixed;bottom:12px;right:14px;z-index:26;height:clamp(44px,8vh,72px);width:auto;border-radius:12px;padding:3px 6px;background:rgba(255,255,255,.92);box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none');
+      corner.setAttribute('style','position:fixed;bottom:12px;right:14px;z-index:26;height:clamp(44px,8vh,72px);width:auto;border-radius:12px;pointer-events:none');
       document.body.appendChild(corner); undo.push([corner, '__remove']);
       fitLogos();
     };

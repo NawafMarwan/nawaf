@@ -1,4 +1,4 @@
-/* تبديل مؤقت للاسم: «بادر» ← «طلاب حلقات المقارئ»
+/* تبديل مؤقت للاسم: «فريق بادر» / «بادر» ← «طلاب حلقات المقارئ»
    يعمل حتى الوقت المحدد في UNTIL فقط، ثم يتوقف تلقائيًا ويعود كل شيء كما كان (لا يغيّر الملفات الأصلية).
    UNTIL بتوقيت UTC — 2026-12-03 الساعة 22:55 بتوقيت الرياض. */
 (function(){
@@ -8,12 +8,15 @@
   if (qs.get('renameFor')) UNTIL = Date.now() + qs.get('renameFor') * 1000;   // للاختبار: مدة بالثواني
   if (qs.get('rename') === 'off') return;                       // للاختبار
   if (Date.now() >= UNTIL && qs.get('rename') !== 'on') return;  // انتهت المدة: لا شيء يتغير
-  var RE = /بادِ?ر/g, NEW = 'طلاب حلقات المقارئ';
+  var RE = /(?:فريق\s+)?بادِ?ر/g, NEW = 'طلاب حلقات المقارئ';   // «فريق بادر» و«بادر» كلاهما ← الاسم الجديد
   var BASE = (document.currentScript && document.currentScript.src || '').replace(/rename\.js.*$/, '');
   var LOGO = BASE + 'hawami-logo.png';   // شعار مدرسة جامع الحوامي — يظهر خلال المدة نفسها
   var fix = function(t){ RE.lastIndex = 0; return t && RE.test(t) ? t.replace(RE, NEW) : t; };
   var undo = [], origTitle = document.title, obs = null;   // لإعادة الأصل عند انتهاء المدة
   document.documentElement.classList.add('alt-name');
+  var css = document.createElement('style');
+  css.textContent = '.alt-name .game b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alt-name .game>span:nth-last-child(2){min-width:0}.alt-name .hero p{font-size:clamp(13px,2vh,18px)}@media (max-width:700px),(max-height:700px){.hero .hawami-logo{display:none!important}body>.hawami-logo{height:38px!important}}';
+  document.head.appendChild(css); undo.push([css, '__remove']);
 
   // أسماء الألعاب في القائمة (تُعرض في الرئيسية)
   if (window.BADIR_GAMES) window.BADIR_GAMES.forEach(function(g){ g.name = fix(g.name); g.desc = fix(g.desc); });

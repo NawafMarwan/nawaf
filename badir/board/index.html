@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../assets/theme.css">
 <script src="../assets/theme.js"></script>
 <style>
-:root{ --panel:var(--glass); --panel-b:var(--line); --l1:#3fb6a8; --l1d:#2a9184; --l3:#7a6ff0; --l3d:#5a4fd6; --l5:#f0a33a; --l5d:#d4851c; }
+:root{ --panel:var(--glass); --panel-b:var(--line); --l1:#3fb6a8; --l1d:#2a9184; --l3:#7a6ff0; --l3d:#5a4fd6; --l5:#f0a33a; --l5d:#d4851c; --l10:#e5486a; --l10d:#c42f50; }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -60,7 +60,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .grid{display:grid;gap:clamp(6px,1vh,10px);min-height:0;align-content:stretch;padding:clamp(8px,1.4vh,14px);border-radius:22px;background:var(--card-grad);border:1px solid var(--line);box-shadow:var(--shadow)}
 .head{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 6px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-weight:900;font-size:clamp(12px,1.9vh,16px);line-height:1.3}
 .cell{border-radius:14px;font-weight:900;font-size:clamp(18px,3.4vh,32px);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.15);box-shadow:inset 0 -4px 0 rgba(0,0,0,.15);transition:transform .15s,filter .2s,opacity .3s;min-height:0}
-.cell.l1{background:linear-gradient(180deg,var(--l1),var(--l1d))} .cell.l3{background:linear-gradient(180deg,var(--l3),var(--l3d))} .cell.l5{background:linear-gradient(180deg,var(--l5),var(--l5d))}
+.cell.l1{background:linear-gradient(180deg,var(--l1),var(--l1d))} .cell.l3{background:linear-gradient(180deg,var(--l3),var(--l3d))} .cell.l5{background:linear-gradient(180deg,var(--l5),var(--l5d))} .cell.l10{background:linear-gradient(180deg,var(--l10),var(--l10d))}
 .grid .cell{cursor:default}
 .wait{font-weight:800;color:var(--muted);padding:8px 16px;border-radius:999px;background:var(--glass);border:1px solid var(--line)}
 .cell.used{background:var(--sunk);color:transparent;text-shadow:none;box-shadow:none;border:1px dashed var(--line);cursor:default}
@@ -188,8 +188,10 @@ button:disabled{opacity:.35;cursor:not-allowed}
     <div class="sec"><b>الفرق <span class="stepper" id="teamStep"><button data-d="-1">−</button><span id="teamN">2</span><button data-d="1">+</button></span></b>
       <div class="teams" id="teams"></div></div>
     <div class="sec"><b>التصنيفات <small id="catCount" style="font-weight:700"></small></b>
-      <div class="cats" id="cats"></div><div class="hint">اختر من 3 إلى 6 تصنيفات — كل تصنيف فيه 6 أسئلة: 100 · 100 · 300 · 300 · 500 · 500</div></div>
-    <div class="sec"><b>وقت الإجابة <span class="seg" id="timeSeg"><button data-v="0">بلا وقت</button><button data-v="20">20 ث</button><button data-v="30" class="sel">30 ث</button><button data-v="45">45 ث</button></span></b></div>
+      <div class="cats" id="cats"></div><div class="hint">اختر من 3 إلى 6 تصنيفات</div></div>
+    <div class="sec"><b>مستويات النقاط <span class="seg" id="perSeg"><button data-v="1">سؤال لكل مستوى</button><button data-v="2" class="sel">سؤالان لكل مستوى</button></span></b>
+      <div class="cats" id="lvls"></div><div class="hint" id="lvHint"></div></div>
+    <div class="sec"><b>وقت الإجابة <span class="seg" id="timeSeg"><button data-v="0">بلا وقت</button><button data-v="15">15</button><button data-v="20" class="sel">20</button><button data-v="30">30</button><button data-v="45">45</button><button data-v="60">60 ث</button></span></b></div>
     <button class="btn-main" id="startBtn">ابدأ المسابقة</button>
     <button class="btn-alt" id="presenterBtn">📱 دخول مقدّم المسابقة (من الجوال)</button>
   </div>
@@ -285,38 +287,53 @@ const CATS = [
  { id:'quran', name:'القرآن الكريم', q:{
    100:[['ما أطول سورة في القرآن الكريم؟','البقرة'],['ما أقصر سورة في القرآن الكريم؟','الكوثر'],['كم عدد سور القرآن الكريم؟','114 سورة'],['ما أول سورة في ترتيب المصحف؟','الفاتحة']],
    300:[['ما السورة التي لا تبدأ بالبسملة؟','التوبة'],['ما السورة التي تكررت فيها البسملة مرتين؟','النمل'],['ما أعظم آية في كتاب الله؟','آية الكرسي'],['ما المرأة الوحيدة التي ذُكر اسمها صريحًا في القرآن؟','مريم عليها السلام']],
-   500:[['كم مرة ورد اسم «محمد» ﷺ صريحًا في القرآن؟','4 مرات'],['ما السورة التي ذُكر فيها اسم الصحابي زيد بن حارثة؟','الأحزاب'],['ما السورة التي تنتهي كل آياتها بحرف الراء وعددها ثلاث آيات؟','الكوثر'],['ما آخر آية نزلت من القرآن على المشهور؟','﴿واتقوا يومًا ترجعون فيه إلى الله﴾ (البقرة 281)']] }},
+   500:[['كم مرة ورد اسم «محمد» ﷺ صريحًا في القرآن؟','4 مرات'],['ما السورة التي ذُكر فيها اسم الصحابي زيد بن حارثة؟','الأحزاب'],['ما السورة التي تنتهي كل آياتها بحرف الراء وعددها ثلاث آيات؟','الكوثر'],['ما آخر آية نزلت من القرآن على المشهور؟','﴿واتقوا يومًا ترجعون فيه إلى الله﴾ (البقرة 281)']],
+   1000:[['ما السورة التي تُسمّى أيضًا «سورة بني إسرائيل»؟','الإسراء'],['ما السورة التي تُسمّى «سورة النِّعَم»؟','النحل'],['ما أطول آية في القرآن الكريم؟','آية الدَّين (البقرة 282)'],['ما السورة التي سمّاها ابن عباس «الفاضحة»؟','التوبة']]
+ }},
  { id:'sira', name:'السيرة النبوية', q:{
    100:[['في أي عام وُلد النبي ﷺ؟','عام الفيل'],['من مرضعة النبي ﷺ في بادية بني سعد؟','حليمة السعدية'],['في أي غار نزل الوحي على النبي ﷺ أول مرة؟','غار حراء'],['ما اسم والدة النبي ﷺ؟','آمنة بنت وهب']],
    300:[['كم كان عمر النبي ﷺ حين بُعث؟','40 سنة'],['ما أول مسجد بُني في الإسلام؟','مسجد قباء'],['من صاحب النبي ﷺ في الهجرة إلى المدينة؟','أبو بكر الصديق'],['في أي غزوة شُجّ وجه النبي ﷺ وكُسرت رباعيته؟','غزوة أحد']],
-   500:[['كم سنة مكث النبي ﷺ في مكة بعد البعثة؟','13 سنة'],['ما اسم الدليل الذي استأجره النبي ﷺ في طريق الهجرة؟','عبد الله بن أريقط'],['في أي سنة هجرية كانت حجة الوداع؟','السنة العاشرة'],['ما اسم الجبل الذي وضع عليه النبي ﷺ الرماة يوم أحد؟','جبل عينين (جبل الرماة)']] }},
+   500:[['كم سنة مكث النبي ﷺ في مكة بعد البعثة؟','13 سنة'],['ما اسم الدليل الذي استأجره النبي ﷺ في طريق الهجرة؟','عبد الله بن أريقط'],['في أي سنة هجرية كانت حجة الوداع؟','السنة العاشرة'],['ما اسم الجبل الذي وضع عليه النبي ﷺ الرماة يوم أحد؟','جبل عينين (جبل الرماة)']],
+   1000:[['من التي أرضعت النبي ﷺ قبل حليمة السعدية؟','ثويبة مولاة أبي لهب'],['من الصحابي الذي أشار على النبي ﷺ بالنزول عند ماء بدر؟','الحُباب بن المنذر'],['ما اسم ناقة النبي ﷺ التي هاجر عليها؟','القصواء'],['في أي سنة من البعثة كانت الهجرة الأولى إلى الحبشة؟','السنة الخامسة']]
+ }},
  { id:'hist', name:'التاريخ الإسلامي', q:{
    100:[['من أول الخلفاء الراشدين؟','أبو بكر الصديق'],['من الخليفة الذي جمع الناس على مصحف واحد؟','عثمان بن عفان'],['من السلطان العثماني الذي فتح القسطنطينية؟','محمد الفاتح'],['من القائد الذي حرر القدس من الصليبيين؟','صلاح الدين الأيوبي']],
    300:[['في أي سنة هجرية كان فتح مكة؟','السنة الثامنة'],['ما المعركة التي انتصر فيها المسلمون على الفرس بقيادة سعد بن أبي وقاص؟','القادسية'],['من القائد الذي عبر بالمسلمين إلى الأندلس سنة 92هـ؟','طارق بن زياد'],['في عهد أي خليفة بدأ العمل بالتاريخ الهجري؟','عمر بن الخطاب']],
-   500:[['في أي سنة هجرية سقطت بغداد بيد المغول؟','656هـ'],['من قائد المسلمين في معركة الزلاقة؟','يوسف بن تاشفين'],['في أي سنة هجرية كانت معركة حطين؟','583هـ'],['في أي سنة ميلادية سقطت غرناطة آخر معاقل المسلمين في الأندلس؟','1492م']] }},
+   500:[['في أي سنة هجرية سقطت بغداد بيد المغول؟','656هـ'],['من قائد المسلمين في معركة الزلاقة؟','يوسف بن تاشفين'],['في أي سنة هجرية كانت معركة حطين؟','583هـ'],['في أي سنة ميلادية سقطت غرناطة آخر معاقل المسلمين في الأندلس؟','1492م']],
+   1000:[['في أي سنة ميلادية فُتحت القسطنطينية؟','1453م (857هـ)'],['من القائد الذي فتح بلاد السند في عهد الوليد بن عبد الملك؟','محمد بن القاسم الثقفي'],['في أي سنة هجرية كانت معركة بلاط الشهداء؟','114هـ'],['من الفقيه الذي أسس دعوة المرابطين؟','عبد الله بن ياسين']]
+ }},
  { id:'sahaba', name:'الصحابة', q:{
    100:[['من الصحابي الملقب بالفاروق؟','عمر بن الخطاب'],['من مؤذن رسول الله ﷺ؟','بلال بن رباح'],['من الصحابي الملقب بسيف الله المسلول؟','خالد بن الوليد'],['من أول من أسلم من الرجال؟','أبو بكر الصديق']],
    300:[['من الصحابي الملقب بأمين هذه الأمة؟','أبو عبيدة بن الجراح'],['من الصحابي الذي اهتز لموته عرش الرحمن؟','سعد بن معاذ'],['من الصحابي الملقب بـ«حِبّ رسول الله وابن حِبّه»؟','أسامة بن زيد'],['من الصحابي الذي تستحيي منه الملائكة؟','عثمان بن عفان']],
-   500:[['من الصحابي الذي غسّلته الملائكة بعد استشهاده في أحد؟','حنظلة بن أبي عامر'],['من أول سفير في الإسلام أرسله النبي ﷺ إلى المدينة؟','مصعب بن عمير'],['من الصحابي الملقب بـ«ذي الجناحين»؟','جعفر بن أبي طالب'],['من الصحابي الذي وصفه النبي ﷺ بأنه أعلم الأمة بالحلال والحرام؟','معاذ بن جبل']] }},
+   500:[['من الصحابي الذي غسّلته الملائكة بعد استشهاده في أحد؟','حنظلة بن أبي عامر'],['من أول سفير في الإسلام أرسله النبي ﷺ إلى المدينة؟','مصعب بن عمير'],['من الصحابي الملقب بـ«ذي الجناحين»؟','جعفر بن أبي طالب'],['من الصحابي الذي وصفه النبي ﷺ بأنه أعلم الأمة بالحلال والحرام؟','معاذ بن جبل']],
+   1000:[['من الصحابي الذي كلّفه أبو بكر بجمع القرآن؟','زيد بن ثابت'],['من الصحابي الذي قال فيه النبي ﷺ: «إن لكل نبي حواريًّا وحواريّي ...»؟','الزبير بن العوام'],['من أول شهيدة في الإسلام؟','سمية بنت خياط'],['من الصحابي الملقب بـ«صاحب سر رسول الله ﷺ»؟','حذيفة بن اليمان']]
+ }},
  { id:'geo', name:'الجغرافيا الإسلامية', q:{
    100:[['في أي مدينة يقع المسجد الأقصى؟','القدس'],['إلى أي مدينة هاجر النبي ﷺ؟','المدينة المنورة (يثرب)'],['ما البحر الذي يفصل الجزيرة العربية عن إفريقيا؟','البحر الأحمر'],['في أي مدينة يقع جبل عرفات قريبًا منها؟','مكة المكرمة']],
    300:[['في أي مدينة يقع جامع القرويين؟','فاس'],['ما المدينة التي أسسها عقبة بن نافع في تونس؟','القيروان'],['ما المدينة التي بناها أبو جعفر المنصور عاصمة للعباسيين؟','بغداد'],['في أي مدينة يقع الجامع الأموي؟','دمشق']],
-   500:[['ما المدينة التي أسسها جوهر الصقلي للفاطميين؟','القاهرة'],['ما اسم المضيق الذي عبره المسلمون إلى الأندلس ويحمل اسم قائدهم؟','مضيق جبل طارق'],['ما المدينة التي اتخذها المعتصم عاصمة جديدة للعباسيين؟','سامراء'],['ما الاسم العربي القديم لنهر «سير داريا» في آسيا الوسطى؟','سيحون']] }},
+   500:[['ما المدينة التي أسسها جوهر الصقلي للفاطميين؟','القاهرة'],['ما اسم المضيق الذي عبره المسلمون إلى الأندلس ويحمل اسم قائدهم؟','مضيق جبل طارق'],['ما المدينة التي اتخذها المعتصم عاصمة جديدة للعباسيين؟','سامراء'],['ما الاسم العربي القديم لنهر «سير داريا» في آسيا الوسطى؟','سيحون']],
+   1000:[['ما المدينة التي كانت عاصمة الخلافة الأموية في الأندلس؟','قرطبة'],['ما المدينة التي تُلقّب بـ«مدينة الألف مئذنة»؟','القاهرة'],['في أي دولة اليوم تقع مدينتا سمرقند وبخارى؟','أوزبكستان'],['في أي مدينة يقع قصر الحمراء؟','غرناطة']]
+ }},
  { id:'dyn', name:'الدولتان الأموية والعباسية', q:{
    100:[['من مؤسس الدولة الأموية؟','معاوية بن أبي سفيان'],['ما عاصمة الدولة الأموية؟','دمشق'],['ما عاصمة الدولة العباسية؟','بغداد'],['من الخليفة العباسي الذي اشتهر عهده بالازدهار وراسل ملك الفرنجة شارلمان؟','هارون الرشيد']],
    300:[['من الخليفة الأموي الملقب بخامس الخلفاء الراشدين؟','عمر بن عبد العزيز'],['من أول خلفاء بني العباس؟','أبو العباس السفاح'],['في عهد أي خليفة عباسي ازدهر «بيت الحكمة» وحركة الترجمة؟','المأمون'],['من الخليفة الأموي الذي عرّب الدواوين وبنى قبة الصخرة؟','عبد الملك بن مروان']],
-   500:[['ما المعركة التي انتهت بها الدولة الأموية سنة 132هـ؟','معركة الزاب'],['من آخر خلفاء بني أمية في المشرق؟','مروان بن محمد'],['من آخر خلفاء بني العباس في بغداد؟','المستعصم بالله'],['من الأمير الأموي الذي فرّ إلى الأندلس وأسس فيها دولة؟','عبد الرحمن الداخل']] }},
+   500:[['ما المعركة التي انتهت بها الدولة الأموية سنة 132هـ؟','معركة الزاب'],['من آخر خلفاء بني أمية في المشرق؟','مروان بن محمد'],['من آخر خلفاء بني العباس في بغداد؟','المستعصم بالله'],['من الأمير الأموي الذي فرّ إلى الأندلس وأسس فيها دولة؟','عبد الرحمن الداخل']],
+   1000:[['من الخليفة العباسي الذي نقل العاصمة إلى سامراء؟','المعتصم بالله'],['في عهد أي خليفة أموي فُتحت الأندلس والسند؟','الوليد بن عبد الملك'],['من القائد الذي قاد الدعوة العباسية في خراسان؟','أبو مسلم الخراساني'],['في أي سنة هجرية قامت الدولة العباسية؟','132هـ']]
+ }},
  { id:'ulama', name:'العلماء المسلمون', q:{
    100:[['من الإمام صاحب «الجامع الصحيح» أصح كتاب بعد القرآن؟','البخاري'],['من مؤلف كتاب «القانون في الطب»؟','ابن سينا'],['من العالم الذي يُعد مؤسس علم الجبر؟','الخوارزمي'],['من إمام دار الهجرة صاحب «الموطأ»؟','مالك بن أنس']],
    300:[['من مؤلف كتاب «رياض الصالحين»؟','النووي'],['من مؤلف «المقدمة» في علم الاجتماع والتاريخ؟','ابن خلدون'],['من صاحب التفسير المشهور «تفسير القرآن العظيم»؟','ابن كثير'],['من الإمام الذي صبر في محنة «خلق القرآن»؟','أحمد بن حنبل']],
-   500:[['من مؤلف «فتح الباري بشرح صحيح البخاري»؟','ابن حجر العسقلاني'],['من العالم الذي وصف الدورة الدموية الصغرى؟','ابن النفيس'],['من مؤلف كتاب «إحياء علوم الدين»؟','الغزالي'],['من الإمام الذي ألّف «الرسالة» أول كتاب في أصول الفقه؟','الشافعي']] }},
+   500:[['من مؤلف «فتح الباري بشرح صحيح البخاري»؟','ابن حجر العسقلاني'],['من العالم الذي وصف الدورة الدموية الصغرى؟','ابن النفيس'],['من مؤلف كتاب «إحياء علوم الدين»؟','الغزالي'],['من الإمام الذي ألّف «الرسالة» أول كتاب في أصول الفقه؟','الشافعي']],
+   1000:[['من مؤلف معجم «لسان العرب»؟','ابن منظور'],['من مؤلف كتاب «معجم البلدان»؟','ياقوت الحموي'],['من الطبيب الأندلسي صاحب كتاب «التصريف» الملقب بأبي الجراحة؟','أبو القاسم الزهراوي'],['من إمام النحو صاحب «الكتاب»؟','سيبويه']]
+ }},
 ];
-const LEVELS = [100,100,300,300,500,500];
+const ALL_LV = [100,300,500,1000];
+let ROWS = [100,100,300,300,500,500,1000,1000];
 const TCOL = ['#2b7fff','#ef3b4f','#16a34a','#f59e0b','#8b5cf6','#0ea5a4'];
 const DEF_NAMES = ['الأذكياء','الأقوياء','النجوم','الأبطال','الفرسان','الرواد'];
 
 /* ================= الحالة ================= */
-const S = { n:2, names:DEF_NAMES.slice(0,6), cats:['quran','sira','hist','sahaba','geo','dyn'], time:30,
+const S = { n:2, names:DEF_NAMES.slice(0,6), cats:['quran','sira','hist','sahaba','geo','dyn'], time:20, lv:[100,300,500,1000], per:2,
   teams:[], board:[], turn:0, open:null, phase:'board', t:0, timer:0, over:false };
 // board[col] = { id, name, cells:[{lv, q, a, used:false, by:-1, res:''}] }
 // open = { c, r, team, mult, verdict } ; phase: board | ask | done
@@ -336,12 +353,21 @@ $('#cats').addEventListener('click', e => { const b = e.target.closest('.cat'); 
   if (S.cats.includes(id)) { if (S.cats.length > 3) S.cats = S.cats.filter(x => x !== id); }
   else if (S.cats.length < 6) S.cats.push(id);
   drawCats(); });
+function drawLv(){
+  $('#lvls').innerHTML = ALL_LV.map(lv => `<button class="cat ${S.lv.includes(lv) ? 'sel' : ''}" data-lv="${lv}">${lv} <small>${lv === 100 ? 'سهل' : lv === 300 ? 'متوسط' : lv === 500 ? 'صعب' : 'صعب جدًا'}</small></button>`).join('');
+  const rows = S.lv.slice().sort((a,b) => a-b).flatMap(lv => Array(S.per).fill(lv));
+  $('#lvHint').textContent = `كل تصنيف فيه ${rows.length} أسئلة متدرّجة: ${rows.join(' · ')} — كلما زادت النقاط زادت الصعوبة`;
+}
+$('#lvls').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (!b) return; const lv = +b.dataset.lv;
+  if (S.lv.includes(lv)) { if (S.lv.length > 2) S.lv = S.lv.filter(x => x !== lv); } else S.lv.push(lv);
+  drawLv(); fitSetup(); });
+$('#perSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.per = +b.dataset.v; $('#perSeg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); drawLv(); });
 $('#timeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.time = +b.dataset.v; $('#timeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); if (id === 'setup') requestAnimationFrame(fitSetup); }
 function fitSetup(){ const sc = $('#setup'), c = $('#setupCard'); c.style.transform = `scale(${Math.min(1,(sc.clientWidth-32)/c.offsetWidth,(sc.clientHeight-32)/c.offsetHeight)})`; }
 { const ro = new ResizeObserver(fitSetup); ro.observe($('#setup')); ro.observe($('#setupCard')); }
 if (document.fonts) document.fonts.ready.then(fitSetup);
-drawTeams(); drawCats();
+drawTeams(); drawCats(); drawLv();
 $('#startBtn').onclick = () => { newMatch(); show('game'); startRoom(); };
 
 /* ================= منطق اللعبة ================= */
@@ -349,20 +375,21 @@ const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.random()*(i+
 function newMatch(){
   S.teams = Array.from({length:S.n}, (_,i) => ({ name:(S.names[i]||'').trim() || DEF_NAMES[i], c:TCOL[i], score:0, dbl:'ready', ban:'ready', skip:false }));
   // dbl/ban: ready | armed | used
+  ROWS = S.lv.slice().sort((a,b) => a-b).flatMap(lv => Array(S.per).fill(lv));     // الأسئلة متدرّجة: كلما زادت النقاط زادت الصعوبة
   const order = CATS.filter(c => S.cats.includes(c.id));
-  S.board = order.map(c => { const pick = { 100:shuffle(c.q[100].slice()), 300:shuffle(c.q[300].slice()), 500:shuffle(c.q[500].slice()) }, k = {100:0,300:0,500:0};
-    return { id:c.id, name:c.name, cells: LEVELS.map(lv => { const [q,a] = pick[lv][k[lv]++]; return { lv, q, a, used:false, by:-1, res:'' }; }) }; });
+  S.board = order.map(c => { const pick = {}, k = {}; for (const lv of ALL_LV){ pick[lv] = shuffle(c.q[lv].slice()); k[lv] = 0; }
+    return { id:c.id, name:c.name, cells: ROWS.map(lv => { const [q,a] = pick[lv][k[lv]++]; return { lv, q, a, used:false, by:-1, res:'' }; }) }; });
   S.turn = 0; S.open = null; S.phase = 'board'; S.over = false; stopTimer(); stopConfetti();
   $('#qModal').classList.remove('on'); $('#endModal').classList.remove('on');
   render();
 }
-function lvClass(lv){ return lv === 100 ? 'l1' : lv === 300 ? 'l3' : 'l5'; }
-function lvColor(lv){ return lv === 100 ? 'var(--l1)' : lv === 300 ? 'var(--l3)' : 'var(--l5)'; }
+function lvClass(lv){ return lv === 100 ? 'l1' : lv === 300 ? 'l3' : lv === 500 ? 'l5' : 'l10'; }
+function lvColor(lv){ return lv === 100 ? 'var(--l1)' : lv === 300 ? 'var(--l3)' : lv === 500 ? 'var(--l5)' : 'var(--l10)'; }
 function render(){
   const cols = S.board.length, g = $('#grid');
-  g.style.gridTemplateColumns = `repeat(${cols},1fr)`; g.style.gridTemplateRows = `auto repeat(6,1fr)`;
+  g.style.gridTemplateColumns = `repeat(${cols},1fr)`; g.style.gridTemplateRows = `auto repeat(${ROWS.length},1fr)`;
   let h = S.board.map(c => `<div class="head">${esc(c.name)}</div>`).join('');
-  for (let r=0;r<6;r++) h += S.board.map((c,ci) => { const x = c.cells[r], open = S.open && S.open.c === ci && S.open.r === r;
+  for (let r=0;r<ROWS.length;r++) h += S.board.map((c,ci) => { const x = c.cells[r], open = S.open && S.open.c === ci && S.open.r === r;
     return x.used ? `<button class="cell used" disabled><span data-who="${x.by >= 0 ? (x.res === 'ok' ? '✓ ' : '✗ ') + esc(S.teams[x.by].name) : 'أُلغي'}"></span></button>`
                   : `<button class="cell ${lvClass(x.lv)} ${open ? 'open' : ''}" data-c="${ci}" data-r="${r}">${x.lv}</button>`; }).join('');
   g.innerHTML = h;
@@ -580,7 +607,7 @@ function pRender(){
   const cols = s.heads.length;
   $('#pGrid').style.gridTemplateColumns = `repeat(${cols},1fr)`;
   let h = s.heads.map(n => `<div class="head">${esc(n)}</div>`).join('');
-  for (let r=0;r<6;r++) h += s.grid.map((c,ci) => { const x = c[r]; return x.used ? `<button class="cell used" disabled><span data-who="${x.by >= 0 ? (x.res === 'ok' ? '✓' : '✗') : '—'}"></span></button>` : `<button class="cell ${lvClass(x.lv)}" data-pc="${ci}" data-pr="${r}" ${s.phase !== 'board' ? 'disabled' : ''}>${x.lv}</button>`; }).join('');
+  for (let r=0;r<(s.grid[0]||[]).length;r++) h += s.grid.map((c,ci) => { const x = c[r]; return x.used ? `<button class="cell used" disabled><span data-who="${x.by >= 0 ? (x.res === 'ok' ? '✓' : '✗') : '—'}"></span></button>` : `<button class="cell ${lvClass(x.lv)}" data-pc="${ci}" data-pr="${r}" ${s.phase !== 'board' ? 'disabled' : ''}>${x.lv}</button>`; }).join('');
   $('#pGrid').innerHTML = h;
 }
 $('#pGrid').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (b) pSend('pick', { c:+b.dataset.pc, r:+b.dataset.pr }); });

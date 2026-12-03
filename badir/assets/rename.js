@@ -49,7 +49,7 @@
     img.onload = function(){
       var hero = document.querySelector('.hero');
       if (hero){ var h = document.createElement('img'); h.src = LOGO; h.alt = 'مدرسة جامع الحوامي'; h.className = 'hawami-logo';
-        h.setAttribute('style','display:block;margin:0 auto 6px;height:clamp(70px,13vh,130px);width:auto;border-radius:18px'); hero.insertBefore(h, hero.firstChild); undo.push([h, '__remove']); }
+        h.setAttribute('style','display:block;margin:0 auto 2px;height:clamp(48px,7vh,90px);width:auto;border-radius:14px'); hero.insertBefore(h, hero.firstChild); undo.push([h, '__remove']); }
       document.querySelectorAll('#setupCard').forEach(function(card){ var c = document.createElement('img'); c.src = LOGO; c.alt = 'مدرسة جامع الحوامي'; c.className = 'hawami-logo';
         c.setAttribute('style','display:block;margin:0 auto 4px;height:76px;width:auto;border-radius:14px'); card.insertBefore(c, card.firstChild); undo.push([c, '__remove']); });
       var corner = document.createElement('img'); corner.src = LOGO; corner.alt = 'مدرسة جامع الحوامي'; corner.className = 'hawami-logo';

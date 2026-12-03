@@ -15,7 +15,7 @@
   var undo = [], origTitle = document.title, obs = null;   // لإعادة الأصل عند انتهاء المدة
   document.documentElement.classList.add('alt-name');
   var css = document.createElement('style');
-  css.textContent = '.alt-name .game b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.alt-name .game>span:nth-last-child(2){min-width:0}.alt-name .hero p{font-size:clamp(13px,2vh,18px)}@media (max-width:700px),(max-height:700px){.hero .hawami-logo{display:none!important}body>.hawami-logo{height:38px!important}}';
+  css.textContent = '.alt-name .game b{font-size:17px;line-height:1.35}.alt-name .game>span:nth-last-child(2){min-width:0}.alt-name .hero p{font-size:clamp(13px,2vh,18px)}@media (max-width:700px),(max-height:820px){.hero .hawami-logo{display:none!important}body>.hawami-logo{height:38px!important}}@media (max-width:700px){.alt-name .home-link{max-width:46px;overflow:hidden;white-space:nowrap}}';
   document.head.appendChild(css); undo.push([css, '__remove']);
 
   // أسماء الألعاب في القائمة (تُعرض في الرئيسية)
@@ -31,6 +31,7 @@
   // تصغير الشعارات الطويلة لتناسب مكانها
   function fitLogos(){
     document.querySelectorAll('.logo').forEach(function(el){
+      if (el.textContent.indexOf(NEW) < 0) return;   // فقط الشعارات التي تغيّر اسمها
       if (!el.dataset.fs) el.dataset.fs = parseFloat(getComputedStyle(el).fontSize);
       var base = +el.dataset.fs, box = el.parentElement, fs = base;
       el.style.fontSize = base + 'px'; el.style.whiteSpace = 'nowrap';
@@ -52,11 +53,11 @@
     img.onload = function(){
       var hero = document.querySelector('.hero');
       if (hero){ var h = document.createElement('img'); h.src = LOGO; h.alt = 'مدرسة جامع الحوامي'; h.className = 'hawami-logo';
-        h.setAttribute('style','display:block;margin:0 auto 2px;height:clamp(48px,7vh,90px);width:auto;border-radius:14px'); hero.insertBefore(h, hero.firstChild); undo.push([h, '__remove']); }
+        h.setAttribute('style','display:block;margin:0 auto 2px;height:clamp(50px,7vh,84px);width:auto;border-radius:12px;padding:3px 6px;background:rgba(255,255,255,.92)'); hero.insertBefore(h, hero.firstChild); undo.push([h, '__remove']); }
       document.querySelectorAll('#setupCard').forEach(function(card){ var c = document.createElement('img'); c.src = LOGO; c.alt = 'مدرسة جامع الحوامي'; c.className = 'hawami-logo';
-        c.setAttribute('style','display:block;margin:0 auto 4px;height:76px;width:auto;border-radius:14px'); card.insertBefore(c, card.firstChild); undo.push([c, '__remove']); });
+        c.setAttribute('style','display:block;margin:0 auto 6px;height:84px;width:auto;border-radius:14px;padding:4px 8px;background:rgba(255,255,255,.92)'); card.insertBefore(c, card.firstChild); undo.push([c, '__remove']); });
       var corner = document.createElement('img'); corner.src = LOGO; corner.alt = 'مدرسة جامع الحوامي'; corner.className = 'hawami-logo';
-      corner.setAttribute('style','position:fixed;bottom:12px;right:14px;z-index:26;height:clamp(40px,7vh,64px);width:auto;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none');
+      corner.setAttribute('style','position:fixed;bottom:12px;right:14px;z-index:26;height:clamp(44px,8vh,72px);width:auto;border-radius:12px;padding:3px 6px;background:rgba(255,255,255,.92);box-shadow:0 6px 20px rgba(0,0,0,.18);pointer-events:none');
       document.body.appendChild(corner); undo.push([corner, '__remove']);
       fitLogos();
     };

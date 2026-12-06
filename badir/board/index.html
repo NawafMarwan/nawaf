@@ -15,6 +15,14 @@
 :root{ --panel:var(--glass); --panel-b:var(--line); --l1:#3fb6a8; --l1d:#2a9184; --l3:#7a6ff0; --l3d:#5a4fd6; --l5:#f0a33a; --l5d:#d4851c; --l10:#e5486a; --l10d:#c42f50; }
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
+/* وضعان: بدون جوال = التحكم من الشاشة نفسها · مع جوال المقدّم = الشاشة للعرض فقط */
+body.phone .local-only{display:none!important}
+body:not(.phone) .phone-only{display:none!important}
+.tm .ctl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.tm .ctl button{padding:3px 8px;border-radius:8px;font-size:11px;font-weight:800;background:var(--glass2);border:1px solid var(--line)}
+.tm .ctl button.on{background:var(--tc);color:#fff;border-color:transparent}
+body:not(.phone) .grid .cell[data-c]{cursor:pointer}
+body:not(.phone) .grid .cell[data-c]:hover{transform:translateY(-2px);filter:brightness(1.06)}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(120% 120% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 button,input{font-family:inherit;color:inherit}
@@ -186,7 +194,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <section id="setup" class="screen on">
   <div class="card" id="setupCard">
     <div class="logo">لوحة الأسئلة</div>
-    <div class="tag">اختاروا التصنيف والسؤال… الصح يرفع نقاطكم والخطأ يخصم منها · التحكم من جوال المقدّم</div>
+    <div class="tag">اختاروا التصنيف والسؤال… الصح يرفع نقاطكم والخطأ يخصم منها · التحكم من الشاشة أو من جوال المقدّم</div>
     <div class="sec"><b>الفرق <span class="stepper" id="teamStep"><button data-d="-1">−</button><span id="teamN">2</span><button data-d="1">+</button></span></b>
       <div class="teams" id="teams"></div></div>
     <div class="sec"><b>التصنيفات <small id="catCount" style="font-weight:700"></small></b>
@@ -208,6 +216,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
   </div>
   <div class="ctrls">
     <button class="room-chip" id="roomChip"><span class="dot"></span><span id="roomLbl">📱 إظهار رمز الغرفة</span><b id="roomCode"></b></button>
+    <button class="cb local-only" id="endBtn">إنهاء المسابقة</button>
   </div>
 </section>
 
@@ -243,8 +252,10 @@ button:disabled{opacity:.35;cursor:not-allowed}
     <div class="qtext" id="qText"></div>
     <div class="ans" id="qAns"><small>الإجابة الصحيحة</small><b id="qAnsT"></b></div>
     <div class="verdict" id="qVerdict"></div>
-    <div class="mbtns" id="qBtns"><span class="wait">📱 بانتظار حكم المقدّم…</span></div>
-    <div class="mbtns" id="qNextB" hidden></div>
+    <div class="mbtns" id="qBtns"><span class="wait phone-only">📱 بانتظار حكم المقدّم…</span>
+      <button class="btn ok local-only" id="bOk">✓ صحيحة</button><button class="btn no local-only" id="bNo">✗ خاطئة</button>
+      <button class="btn local-only" id="bShow">👁 إظهار الإجابة</button><button class="btn local-only" id="bCancel">إلغاء السؤال</button></div>
+    <div class="mbtns" id="qNextB" hidden><button class="btn primary local-only" id="bBack">العودة للوحة ←</button></div>
   </div>
 </div>
 
@@ -264,7 +275,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
     <h2 id="endTitle">الفوز لفريق</h2>
     <div class="win-name" id="endName"></div>
     <div class="rank" id="endRank"></div>
-    <div class="mbtns"><span class="wait">📱 المقدّم يبدأ مسابقة جديدة من جواله</span><button class="btn" id="toSetup">إعداد جديد</button></div>
+    <div class="mbtns"><span class="wait phone-only">📱 المقدّم يبدأ مسابقة جديدة من جواله</span><button class="btn primary local-only" id="again">مسابقة جديدة بنفس الإعدادات</button><button class="btn" id="toSetup">إعداد جديد</button></div>
   </div>
 </div>
 
@@ -398,7 +409,12 @@ function render(){
   $('#side').innerHTML = S.teams.map((t,i) => `<div class="tm ${i === S.turn && !S.over ? 'turn' : ''}" style="--tc:${t.c}">
       <div class="nm"><i></i>${esc(t.name)}</div><div class="sc">${t.score}</div>
       <div class="pw"><span class="${t.dbl === 'used' ? 'used' : t.dbl === 'armed' ? 'on' : ''}">×2 مضاعفة</span><span class="${t.ban === 'used' ? 'used' : ''}">⛔ حرمان</span></div>
-      ${t.skip ? '<div class="skip">⛔ محروم من دوره القادم</div>' : ''}</div>`).join('');
+      ${t.skip ? '<div class="skip">⛔ محروم من دوره القادم</div>' : ''}
+      ${S.over ? '' : `<div class="ctl local-only">
+        ${i === S.turn && t.dbl !== 'used' && S.phase !== 'done' ? `<button class="${t.dbl === 'armed' ? 'on' : ''}" data-dbl="${i}">${t.dbl === 'armed' ? '✓ ×2 مفعّلة' : '×2 فعّل المضاعفة'}</button>` : ''}
+        ${i !== S.turn && S.teams[S.turn] && S.teams[S.turn].ban === 'ready' && !t.skip ? `<button data-ban="${i}">⛔ احرمه</button>` : ''}
+        ${i !== S.turn && S.phase === 'board' ? `<button data-turn="${i}">اجعل الدور له</button>` : ''}
+        <button data-adj="${i}" data-d="-100">−100</button><button data-adj="${i}" data-d="100">+100</button></div>`}</div>`).join('');
 }
 function confirmBox(t, p, yes){ $('#cfT').textContent = t; $('#cfP').textContent = p; $('#confirmModal').classList.add('on'); $('#cfYes').onclick = () => { $('#confirmModal').classList.remove('on'); yes(); }; }
 $('#cfNo').onclick = () => $('#confirmModal').classList.remove('on');
@@ -465,7 +481,19 @@ function endMatch(){
   confetti(tie ? ['#7c6cf2','#f0a33a','#3fb6a8'] : [r[0].c,'#f0a33a','#ffffff']);
 }
 $('#toSetup').onclick = () => { $('#endModal').classList.remove('on'); stopConfetti(); show('setup'); };
-/* التحكم كله من جوال المقدّم — الشاشة للعرض فقط */
+/* التحكم من الشاشة نفسها — يعمل فقط حين لا يكون جوال المقدّم متصلًا */
+const localMode = () => !document.body.classList.contains('phone');
+$('#grid').addEventListener('click', e => { if (!localMode()) return; const b = e.target.closest('.cell[data-c]'); if (b) pick(+b.dataset.c, +b.dataset.r); });
+$('#bOk').onclick = () => localMode() && judge(true); $('#bNo').onclick = () => localMode() && judge(false);
+$('#bCancel').onclick = () => localMode() && cancelQ(); $('#bBack').onclick = () => localMode() && backToBoard();
+$('#bShow').onclick = () => { if (localMode()) $('#qAns').classList.add('on'); };
+$('#again').onclick = () => localMode() && newMatch();
+$('#endBtn').onclick = () => confirmBox('إنهاء المسابقة؟', 'تُعرض النتيجة الحالية والترتيب.', endMatch);
+$('#side').addEventListener('click', e => { if (!localMode()) return;
+  const d = e.target.closest('[data-dbl]'); if (d) return armDouble(+d.dataset.dbl);
+  const bn = e.target.closest('[data-ban]'); if (bn) return confirmBox('حرمان من الدور القادم؟', `يُحرم «${S.teams[+bn.dataset.ban].name}» من دوره القادم (مرة واحدة لـ«${S.teams[S.turn].name}»).`, () => ban(S.turn, +bn.dataset.ban));
+  const tn = e.target.closest('[data-turn]'); if (tn && S.phase === 'board'){ S.turn = +tn.dataset.turn; render(); return; }
+  const a = e.target.closest('[data-adj]'); if (a) adjust(+a.dataset.adj, +a.dataset.d); });
 
 /* المؤقت */
 function startTimer(){ stopTimer(); if (!S.time){ $('#qTime').style.display = 'none'; return; } $('#qTime').style.display = ''; S.t = S.time; drawT();
@@ -500,7 +528,7 @@ const newCode = () => Array.from({length:4}, () => ABC[Math.random()*ABC.length|
 const devTag = t => (t||'').replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase() || '----';
 const R = { peer:null, code:'', conn:null, token:'', seen:0, approved:new Set(), pending:null, show:false, last:'', tries:0 };
 function chip(st){ const c = $('#roomChip'); c.classList.toggle('on', st==='on'); c.classList.toggle('err', st==='err'); }
-function drawCode(){ const on = R.conn && R.conn.open; $('#roomCode').textContent = on ? '' : (R.show && R.code ? R.code : ''); $('#roomLbl').textContent = on ? '📱 المقدّم متصل' : (R.show ? '📱 الغرفة' : '📱 إظهار رمز الغرفة'); }
+function drawCode(){ const on = R.conn && R.conn.open; document.body.classList.toggle('phone', !!on); $('#roomCode').textContent = on ? '' : (R.show && R.code ? R.code : ''); $('#roomLbl').textContent = on ? '📱 المقدّم متصل' : (R.show ? '📱 الغرفة' : '📱 إظهار رمز الغرفة'); }
 function startRoom(){ if (R.peer && !R.peer.destroyed) return; loadPeer().then(() => openRoom(newCode())).catch(() => { chip('err'); $('#roomLbl').textContent = '📱 الربط يحتاج إنترنت'; }); }
 function openRoom(code){
   const peer = new Peer(PREFIX + code, peerOpts()); R.peer = peer;

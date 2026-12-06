@@ -18,6 +18,11 @@
   --gold:#ffd166; --gold2:#f4a52b;
   --t1:#2b7fff; --t1d:#1a5bd0; --t2:#ef3b4f; --t2d:#bf2033;}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body.phone .local-only{display:none!important}
+body:not(.phone) .phone-only{display:none!important}
+.pick-ans{font-size:22px;font-weight:900;margin:8px 0;padding:10px;border-radius:14px;background:rgba(224,165,38,.14);border:1px solid rgba(224,165,38,.45)}
+.mbtns.row{flex-direction:row;flex-wrap:wrap;justify-content:center}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(120% 120% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 button,input{font-family:inherit;color:inherit}
@@ -252,7 +257,12 @@ html:not([data-theme="dark"]) .pot b,html:not([data-theme="dark"]) .qmeta b{colo
   </div>
   <div class="ctrls">
     <button class="room-chip" id="roomChip"><span class="dot"></span><span id="roomLbl">📱 إظهار رمز الغرفة</span><b id="roomCode"></b></button>
+    <button class="cb x local-only" id="cX">✗ إجابة خاطئة</button>
+    <button class="cb local-only" id="cUnX">↺ تراجع عن خطأ</button>
+    <button class="cb local-only" id="cAll">كشف المتبقي</button>
+    <button class="cb local-only" id="cMore">+ جولة</button>
     <button class="cb gold" id="cNext">الجولة التالية ←</button>
+    <button class="cb local-only" id="cEnd">إنهاء</button>
   </div>
 </section>
 
@@ -297,6 +307,14 @@ html:not([data-theme="dark"]) .pot b,html:not([data-theme="dark"]) .qmeta b{colo
   </div>
 </div>
 
+<div class="modal" id="pickModal">
+  <div class="mcard">
+    <h2 style="color:var(--ink)" id="pkT">الإجابة رقم 1</h2>
+    <div class="pick-ans" id="pkA"></div>
+    <p id="pkP">لمن تُحسب هذه الإجابة؟</p>
+    <div class="mbtns row" id="pkB"></div>
+  </div>
+</div>
 <div class="modal" id="endModal">
   <div class="mcard" id="endCard">
     <div style="font-size:54px">🏆</div>
@@ -473,7 +491,23 @@ function endMatch(){
 $('#again').onclick = () => { $('#endModal').classList.remove('on'); newMatch(); };
 $('#toSetup').onclick = () => { $('#endModal').classList.remove('on'); stopConfetti(); show('setup'); };
 // احتياط بلا جوال: النقر على المربع يكشفه بلا نقاط · Shift+رقم للفريق الأول · Alt+رقم للفريق الثاني
-$('#board').addEventListener('click', e => { const t = e.target.closest('.tile'); if (t) reveal(+t.dataset.k, 0); });
+/* التحكم من الشاشة نفسها (حين لا يكون جوال المقدّم متصلًا) */
+const localMode = () => !document.body.classList.contains('phone');
+$('#board').addEventListener('click', e => { if (!localMode()) return; const t = e.target.closest('.tile'); if (!t) return;
+  const k = +t.dataset.k, v = S.rev[k], a = S.cur.ans[k];
+  $('#pkT').textContent = `الإجابة رقم ${k+1} · ${a.p} نقطة`;
+  $('#pkA').textContent = a.t;
+  if (v){ $('#pkP').textContent = v === 3 ? 'كُشفت بلا نقاط' : `مُنحت لـ ${S.names[v-1]}`;
+    $('#pkB').innerHTML = `<button class="btn" data-u="${k}">↺ تراجع عن كشفها</button><button class="btn" data-x="1">إغلاق</button>`; }
+  else { $('#pkP').textContent = 'لمن تُحسب هذه الإجابة؟';
+    $('#pkB').innerHTML = `<button class="btn" style="background:linear-gradient(180deg,var(--t1),var(--t1d));color:#fff;border:0" data-r="${k}" data-t="1">${esc(S.names[0])}</button><button class="btn" style="background:linear-gradient(180deg,var(--t2),var(--t2d));color:#fff;border:0" data-r="${k}" data-t="2">${esc(S.names[1])}</button><button class="btn" data-r="${k}" data-t="0">كشف بلا نقاط</button><button class="btn" data-x="1">إلغاء</button>`; }
+  $('#pickModal').classList.add('on'); });
+$('#pkB').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#pickModal').classList.remove('on');
+  if (b.dataset.r !== undefined) reveal(+b.dataset.r, +b.dataset.t); else if (b.dataset.u !== undefined) undo(+b.dataset.u); });
+$('#pickModal').addEventListener('click', e => { if (e.target.id === 'pickModal') $('#pickModal').classList.remove('on'); });
+$('#cX').onclick = () => localMode() && strike(); $('#cUnX').onclick = () => localMode() && unstrike();
+$('#cAll').onclick = () => localMode() && revealAll(); $('#cMore').onclick = () => { if (localMode()){ S.rounds = Math.min(30, S.rounds + 1); render(); } };
+$('#cEnd').onclick = () => localMode() && confirmBox('إنهاء المسابقة؟', 'تُعرض النتيجة الحالية.', endMatch);
 $('#cNext').onclick = () => goNext();
 addEventListener('keydown', e => {
   if (!$('#game').classList.contains('on') || e.target.tagName === 'INPUT' || document.querySelector('.modal.on')) return;
@@ -511,7 +545,7 @@ const devTag = t => (t||'').replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase() ||
 
 const R = { peer:null, code:'', conn:null, token:'', seen:0, approved:new Set(), pending:null, show:false, last:'', tries:0 };
 function chip(state){ const c = $('#roomChip'); c.classList.toggle('on', state==='on'); c.classList.toggle('err', state==='err'); }
-function drawCode(){ const on = R.conn && R.conn.open; $('#roomCode').textContent = on ? '' : (R.show && R.code ? R.code : ''); $('#roomLbl').textContent = on ? '📱 المقدّم متصل' : (R.show ? '📱 الغرفة' : '📱 إظهار رمز الغرفة'); }
+function drawCode(){ const on = R.conn && R.conn.open; document.body.classList.toggle('phone', !!on); $('#roomCode').textContent = on ? '' : (R.show && R.code ? R.code : ''); $('#roomLbl').textContent = on ? '📱 المقدّم متصل' : (R.show ? '📱 الغرفة' : '📱 إظهار رمز الغرفة'); }
 function startRoom(){
   if (R.peer && !R.peer.destroyed) return;
   loadPeer().then(() => openRoom(newCode())).catch(() => { chip('err'); $('#roomLbl').textContent = '📱 الربط يحتاج إنترنت'; });

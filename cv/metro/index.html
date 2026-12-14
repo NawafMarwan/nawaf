@@ -89,7 +89,7 @@ a{color:inherit;text-decoration:none}
 .pill.ok{background:#e3f8ef;color:#0b7a55}
 .pill.ok::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e}
 .job{display:flex;flex-direction:column;gap:10px}
-.job .lg{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:22px}
+.job .lg{width:72px;height:72px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:22px}
 .job b{font-family:Cairo;font-size:19px;font-weight:800;line-height:1.4}
 .skc h4{font-family:Cairo;font-weight:800;font-size:16px;display:flex;gap:8px;align-items:center;margin-bottom:10px}
 .skc h4 i{color:var(--gold)}
@@ -167,6 +167,9 @@ a{color:inherit;text-decoration:none}
   .num{font-size:32px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.lgo{padding:7px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.18)}
+.lgo img{width:100%;height:100%;object-fit:contain;display:block}
 </style>
 </head>
 <body>
@@ -221,7 +224,7 @@ a{color:inherit;text-decoration:none}
         '<div class="card" style="margin-top:14px;animation-delay:.3s;display:flex;align-items:center;gap:16px"><div class="sh" style="margin:0"><div class="no"><i class="fas fa-graduation-cap"></i></div></div><div><b style="font-family:Cairo;font-size:20px">' + C.edu.title + '</b><div class="muted">تقدير ' + C.edu.grade + ' · بمعدل ' + C.edu.gpa + '%</div></div></div>';
     }},
     { n:'الخبرات', i:'fas fa-briefcase', board:'محطة الخبرات · 3 جهات', body:function(){
-      return '<div class="grid g3">' + C.jobs.map(function(j, i){ return '<div class="card job"' + d(i) + '><div class="lg" style="background:' + j.c + '"><i class="' + j.i + '"></i></div><b>' + j.role + '</b><span class="muted">' + j.org + '</span><span class="pill ok" style="align-self:flex-start">على رأس العمل</span></div>'; }).join('') + '</div>';
+      return '<div class="grid g3">' + C.jobs.map(function(j, i){ return '<div class="card job"' + d(i) + '><div class="lg lgo" style="background:' + j.lb + '">' + '<img src="../logos/' + j.logo + '" alt="' + j.org + '">' + '</div><b>' + j.role + '</b><span class="muted">' + j.org + '</span><span class="pill ok" style="align-self:flex-start">على رأس العمل</span></div>'; }).join('') + '</div>';
     }},
     { n:'المهارات', i:'fas fa-bolt', board:'محطة المهارات التقنية', body:function(){
       return '<div class="grid g3">' + C.skills.map(function(k, i){ return '<div class="card skc"' + d(i) + '><h4><i class="' + k.i + '"></i>' + k.t + '</h4>' + bars(k.items) + '<div class="tags">' + k.more.map(function(m){ return '<span>' + m + '</span>'; }).join('') + '</div></div>'; }).join('') + '</div>';

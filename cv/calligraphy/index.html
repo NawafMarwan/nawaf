@@ -89,9 +89,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .jobs{display:grid;gap:16px}
 .job{display:flex;gap:18px;align-items:center;padding:14px 4px;border-bottom:1px dashed rgba(106,84,64,.35)}
 .job:last-child{border:0}
-.arch{width:62px;height:72px;flex-shrink:0;display:grid;place-items:center;color:var(--paper);font-size:22px;background:var(--teal);border-radius:31px 31px 6px 6px;box-shadow:inset 0 0 0 3px var(--paper),0 0 0 2px var(--gold)}
-.job:nth-child(2) .arch{background:var(--red)}
-.job:nth-child(3) .arch{background:var(--ink)}
+.arch{padding:16px 8px 8px;width:76px;height:86px;flex-shrink:0;display:grid;place-items:center;color:var(--paper);font-size:22px;background:var(--teal);border-radius:31px 31px 6px 6px;box-shadow:inset 0 0 0 3px var(--paper),0 0 0 2px var(--gold)}
+.arch img{width:100%;height:100%;object-fit:contain;display:block}
 .job h3{font-family:'Aref Ruqaa';font-size:26px;line-height:1.3}
 .job p{color:var(--soft);font-size:17.5px}
 
@@ -222,7 +221,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   h += ch('المؤهِّل', 'الباب الأول', '<div class="edu"><div class="medal"><svg viewBox="0 0 160 160"><circle class="bg" cx="80" cy="80" r="70"/><circle class="fg" cx="80" cy="80" r="70"/></svg><b data-c="97.35" data-d="2">0%</b></div><div><h3>' + C.edu.title + '</h3><p>بتقدير <b style="color:var(--red)">' + C.edu.grade + '</b></p></div></div>' +
     '<div class="nums"><div><b data-c="106" data-p="+">0</b><span>ساعة تدريب</span></div><div><b data-c="6">0</b><span>دورات وبرامج</span></div><div><b data-c="3">0</b><span>جهات عمل</span></div></div>');
   /* 2 jobs */
-  h += ch('الخبرات', 'الباب الثاني', '<div class="jobs">' + C.jobs.map(function(j){ return '<div class="job"><div class="arch"><i class="' + j.i + '"></i></div><div><h3>' + j.role + '</h3><p>' + j.org + '</p></div></div>'; }).join('') + '</div>');
+  h += ch('الخبرات', 'الباب الثاني', '<div class="jobs">' + C.jobs.map(function(j){ return '<div class="job"><div class="arch" style="background:' + j.lb + '">' + '<img src="../logos/' + j.logo + '" alt="' + j.org + '">' + '</div><div><h3>' + j.role + '</h3><p>' + j.org + '</p></div></div>'; }).join('') + '</div>');
   /* 3 skills */
   var sk = [], more = [];
   C.skills.forEach(function(k){ k.items.forEach(function(it){ sk.push(it); }); (k.more || []).forEach(function(m){ more.push(m); }); });

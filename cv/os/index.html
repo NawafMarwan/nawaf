@@ -147,7 +147,7 @@ a{color:inherit;text-decoration:none}
 .fold .fi b{position:absolute;inset:14px 0 0;display:grid;place-items:center;font-size:16px;color:#5a3d06}
 .fold p{font-weight:700;font-size:14px;margin-top:6px;line-height:1.4}
 .det{border-radius:12px;background:#1c2331;padding:18px;display:flex;gap:16px;align-items:center;animation:wopen .3s ease}
-.det .lg{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:24px;color:#14110a;flex-shrink:0}
+.det .lg{width:76px;height:76px;border-radius:16px;display:grid;place-items:center;font-size:24px;color:#14110a;flex-shrink:0}
 .det h3{font-family:Cairo;font-size:20px;font-weight:800}
 .det p{color:var(--muted);font-weight:600}
 .det .now{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#7de3a8;font-weight:700;margin-top:4px}
@@ -251,6 +251,11 @@ a{color:inherit;text-decoration:none}
   .smenu{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.lgo{padding:7px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.18)}
+.lgo img{width:100%;height:100%;object-fit:contain;display:block}
+.fold .fi b.flg{inset:auto;left:50%;top:60%;width:30px;height:30px;transform:translate(-50%,-50%);padding:3px;border-radius:7px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.fi b.flg img{width:100%;height:100%;object-fit:contain;display:block}
 </style>
 </head>
 <body>
@@ -448,11 +453,11 @@ a{color:inherit;text-decoration:none}
     b.innerHTML = '<div class="ex"><div class="side"><div class="on"><i class="fas fa-briefcase"></i>الخبرات</div><div><i class="fas fa-star"></i>المفضلة</div><div><i class="fas fa-desktop"></i>سطح المكتب</div></div>' +
       '<div class="main"><div class="path">نواف ‹ السيرة ‹ الخبرات</div><div class="grid" id="fg"></div><div id="fd"></div></div></div>';
     var g = $('#fg', b), d = $('#fd', b);
-    g.innerHTML = C.jobs.map(function(j, i){ return '<button class="fold" data-i="' + i + '"><span class="fi"><i class="fas fa-folder"></i><b><i class="' + j.i + '"></i></b></span><p>' + j.role + '</p></button>'; }).join('');
+    g.innerHTML = C.jobs.map(function(j, i){ return '<button class="fold" data-i="' + i + '"><span class="fi"><i class="fas fa-folder"></i><b class="flg" style="background:' + j.lb + '"><img src="../logos/' + j.logo + '" alt=""></b></span><p>' + j.role + '</p></button>'; }).join('');
     function show(i){
       var j = C.jobs[i];
       $$('.fold', g).forEach(function(f){ f.classList.toggle('on', +f.dataset.i === i); });
-      d.innerHTML = '<div class="det"><div class="lg" style="background:' + j.c + '"><i class="' + j.i + '"></i></div><div><h3>' + j.role + '</h3><p>' + j.org + '</p><div class="now"><i></i>على رأس العمل</div></div></div>';
+      d.innerHTML = '<div class="det"><div class="lg lgo" style="background:' + j.lb + '">' + '<img src="../logos/' + j.logo + '" alt="' + j.org + '">' + '</div><div><h3>' + j.role + '</h3><p>' + j.org + '</p><div class="now"><i></i>على رأس العمل</div></div></div>';
     }
     g.addEventListener('click', function(e){ var f = e.target.closest('.fold'); if (f) show(+f.dataset.i); });
     show(0);

@@ -81,7 +81,7 @@ a{color:inherit;text-decoration:none}
 .br .tr{height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:4px}
 .br .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--teal));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
 .jb{padding:16px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid var(--line);text-align:center}
-.jb .lg{width:50px;height:50px;border-radius:15px;margin:0 auto 10px;display:grid;place-items:center;color:#14110a;font-size:20px}
+.jb .lg{width:64px;height:64px;border-radius:15px;margin:0 auto 10px;display:grid;place-items:center;color:#14110a;font-size:20px}
 .jb b{display:block;font-family:Cairo;font-weight:800;line-height:1.4}
 .jb span{color:var(--muted);font-weight:600;font-size:13.5px}
 .certx{display:flex;gap:16px;align-items:center;padding:18px;border-radius:18px;background:linear-gradient(145deg,#2a2210,#15130d);border:1px solid rgba(245,183,74,.5);position:relative;overflow:hidden;margin-bottom:10px}
@@ -164,6 +164,9 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:45}
   .b{font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.lgo{padding:7px;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 6px 16px rgba(0,0,0,.18)}
+.lgo img{width:100%;height:100%;object-fit:contain;display:block}
 </style>
 </head>
 <body>
@@ -303,7 +306,7 @@ canvas#cf{position:fixed;inset:0;pointer-events:none;z-index:45}
   }
   function exJobs(){
     return '<div class="lbl"><i class="fas fa-briefcase"></i>على رأس العمل</div><div class="g3">' + C.jobs.map(function(j){
-      return '<div class="jb"><div class="lg" style="background:' + j.c + '"><i class="' + j.i + '"></i></div><b>' + j.role + '</b><span>' + j.org + '</span></div>'; }).join('') + '</div>';
+      return '<div class="jb"><div class="lg lgo" style="background:' + j.lb + '">' + '<img src="../logos/' + j.logo + '" alt="' + j.org + '">' + '</div><b>' + j.role + '</b><span>' + j.org + '</span></div>'; }).join('') + '</div>';
   }
   function exCerts(){
     return '<div class="lbl"><i class="fas fa-award"></i>الإنجازات</div><div class="certx"><div class="seal"><i class="fas fa-medal"></i></div><div><small>' + C.cert.kind + '</small><b>' + C.cert.t + '</b><span>' + C.cert.from + ' · ' + C.cert.h + ' ساعة تدريبية</span></div></div>' +

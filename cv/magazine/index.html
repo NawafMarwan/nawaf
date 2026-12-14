@@ -100,6 +100,8 @@ a{color:inherit;text-decoration:none}
 .bignum b{display:block;font-family:'Noto Kufi Arabic';font-weight:900;font-size:clamp(26px,calc(var(--h) * .055),46px);line-height:1;color:var(--red);direction:ltr;text-align:right}
 .bignum span{font-weight:600;font-size:14px;color:var(--muted)}
 .job{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.job .jl{width:62px;height:62px;flex-shrink:0;padding:6px;border:1.5px solid var(--ink)}
+.job .jl img{width:100%;height:100%;object-fit:contain;display:block}
 .job .no{font-family:'Noto Kufi Arabic';font-weight:900;font-size:30px;color:var(--gold);width:40px;flex-shrink:0;text-align:center}
 .job b{font-family:'Noto Kufi Arabic';font-weight:800;font-size:clamp(15px,calc(var(--h) * .024),19px);display:block;line-height:1.4}
 .job span{color:var(--muted);font-weight:600}
@@ -195,7 +197,7 @@ a{color:inherit;text-decoration:none}
   /* 5 experience + traits */
   P.push({ html:'<div class="pg"><div class="kick">تحقيق</div><div class="h">ثلاث جهات… <em>وشخص واحد</em></div>' +
     '<div class="dek">يعمل نواف حاليًا مع ثلاث جهات في آن واحد، تجربة صقلت فيه الانضباط وإدارة الوقت.</div>' +
-    C.jobs.map(function(j, i){ return '<div class="job"><span class="no">' + (i + 1) + '</span><div><b>' + j.role + '</b><span>' + j.org + ' · على رأس العمل</span></div></div>'; }).join('') +
+    C.jobs.map(function(j, i){ return '<div class="job"><span class="jl" style="background:' + j.lb + '">' + '<img src="../logos/' + j.logo + '" alt="' + j.org + '">' + '</span><div><b>' + j.role + '</b><span>' + j.org + ' · على رأس العمل</span></div></div>'; }).join('') +
     '<div class="kick" style="margin-top:18px">كيف يعمل؟</div><div class="trs" style="margin-top:6px">' + C.traits.map(function(t){ return '<div><i class="' + t[0] + '"></i>' + t[1] + '</div>'; }).join('') + '</div>' +
     '<div class="trs" style="margin-top:10px">' + C.langs.map(function(l){ return '<div><i class="fas fa-language"></i>' + l.t + ': ' + l.l + '</div>'; }).join('') + '</div>' + folio(5, 'تحقيق') + '</div>' });
   /* 6 achievements */

@@ -26,9 +26,9 @@ window.CV = {
     { t: 'الحاسب', i: 'fas fa-desktop', items: [['Windows', 'متمرّس', 90]], more: ['إدارة الملفات', 'البحث الرقمي'] }
   ],
   jobs: [
-    { role: 'سكرتير', org: 'مركز أسوة لخدمة السيرة النبوية', i: 'fas fa-book-quran', c: '#f5b74a' },
-    { role: 'مجمع حلقات جامع الحوامي', org: 'جمعية مكنون', i: 'fas fa-mosque', c: '#4fd1c5' },
-    { role: 'مساعد مشرف تربوي', org: 'جمعية أفياء الشبابية', i: 'fas fa-user-graduate', c: '#9b8cff' }
+    { role: 'سكرتير', org: 'مركز أسوة لخدمة السيرة النبوية', i: 'fas fa-book-quran', c: '#f5b74a', logo: 'uswah.png', lb: '#ffffff' },
+    { role: 'مجمع حلقات جامع الحوامي', org: 'جمعية مكنون', i: 'fas fa-mosque', c: '#4fd1c5', logo: 'hawami-gold.png', lb: '#16130e' },
+    { role: 'مساعد مشرف تربوي', org: 'جمعية أفياء الشبابية', i: 'fas fa-user-graduate', c: '#9b8cff', logo: 'afyaa.png', lb: '#ffffff' }
   ],
   cert: { t: 'إعداد الممارسين العاملين في البيئات التربوية', from: 'جمعية أفياء الشبابية', h: 21, kind: 'شهادة إتمام برنامج' },
   courses: [

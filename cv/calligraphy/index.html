@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .ctx.open .det{max-height:300px}
 .ctx .det p{margin-top:8px;border-right:3px solid var(--red);padding-right:12px;color:var(--ink)}
 .tap{font-family:'Reem Kufi';font-size:13px;color:var(--red);margin-top:6px;display:inline-flex;gap:6px;align-items:center}
-.courses{margin-top:26px;display:grid;gap:6px}
+.courses{margin-top:0;display:grid;gap:6px}
 .cr{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px dotted rgba(106,84,64,.4);font-size:17.5px}
 .cr::before{content:"۞";color:var(--gold);font-size:15px}
 .cr b{font-weight:700}
@@ -228,11 +228,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   h += ch('المهارات', 'الباب الثالث', '<div class="skg">' + sk.map(function(s){ return '<div class="sk"><div class="r"><span>' + s[0] + '</span><small>' + s[1] + '</small></div><div class="brush"><i style="--p:' + s[2] + '%"></i></div></div>'; }).join('') + '</div>' +
     '<div class="more">ومعها: ' + more.map(function(m){ return '<span>' + m + '</span>'; }).join('') + '</div>');
   /* 4 achievements */
-  h += ch('الإنجازات', 'الباب الرابع', '<div class="seal-wrap"><button class="seal" id="seal" aria-label="تفاصيل الشهادة"><div class="ribbon"></div><div class="wax"><div><b>' + C.cert.h + '</b><span>ساعة</span></div></div></button>' +
-    '<div class="ctx" id="ctx"><small>' + C.cert.kind + '</small><h3>«' + C.cert.t + '»</h3><p>' + C.cert.from + '</p>' +
-    '<div class="det"><p>برنامج تدريبي معتمد بمجموع ' + C.cert.h + ' ساعة، يؤهّل للعمل باحترافية في البيئات التربوية: التعامل مع الطلاب، وإدارة الأنشطة، وبناء بيئة آمنة ومحفّزة.</p></div>' +
-    '<span class="tap" id="tap"><i class="fas fa-hand-pointer"></i>اضغط الختم لفضّه</span></div></div>' +
-    '<div class="courses">' + C.courses.map(function(c){ return '<div class="cr"><div><b>' + c.t + '</b> <span>— ' + c.from + '</span></div>' + (c.h ? '<em>' + c.h + ' ساعة</em>' : '') + '</div>'; }).join('') + '</div>');
+  h += ch('الدورات والشهادات', 'الباب الرابع', '<div class="courses">' + C.courses.map(function(c){ return '<div class="cr"><div><b>' + c.t + '</b> <span>— ' + c.from + '</span></div>' + (c.h ? '<em>' + c.h + ' ساعة</em>' : '') + '</div>'; }).join('') + '</div>');
   /* 5 traits poem */
   var T = C.traits, poem = '';
   for (var i = 0; i < T.length; i += 2) poem += '<div class="bayt" style="transition-delay:' + (.4 + i * .12) + 's"><span>' + T[i][1] + '</span><span class="st">❁</span><span>' + (T[i + 1] ? T[i + 1][1] : '') + '</span></div>';
@@ -263,13 +259,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('on'); [].forEach.call(e.target.querySelectorAll('[data-c]'), count); io.unobserve(e.target); } }); }, { threshold:.18 });
   [].forEach.call(document.querySelectorAll('.ch'), function(c){ io.observe(c); });
 
-  /* seal */
-  var opened = false;
-  document.getElementById('seal').onclick = function(){
-    opened = !opened; document.getElementById('ctx').classList.toggle('open', opened);
-    document.getElementById('tap').innerHTML = opened ? '<i class="fas fa-check"></i>فُضّ الختم' : '<i class="fas fa-hand-pointer"></i>اضغط الختم لفضّه';
-  };
-
   /* ask: typewriter */
   var ans = document.getElementById('ans'), tm = null;
   [].forEach.call(document.querySelectorAll('.ask'), function(b){
@@ -294,6 +283,5 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   });
 })();
 </script>
-<script src="../switch.js"></script>
 </body>
 </html>

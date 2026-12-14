@@ -345,7 +345,7 @@ footer a:hover{color:var(--amber)}
   <a href="#skills"><span>المهارات</span></a>
   <a href="#work"><span>الخبرات</span></a>
   <a href="#ach"><span>الإنجازات</span></a>
-  <a href="#more"><span>أعمالي</span></a>
+  <a href="#more"><span>اللغات</span></a>
   <a href="#ask"><span>اسألني</span></a>
   <a href="#contact"><span>تواصل</span></a>
 </nav>
@@ -486,20 +486,10 @@ footer a:hover{color:var(--amber)}
 <section id="more" data-sec>
   <div class="wrap">
     <div class="reveal">
-      <div class="kick">من أعمالي</div>
-      <h2>لا أكتفي بالكلام، <em>جرّب بنفسك</em></h2>
-      <p class="lead">مثال حيّ على توظيف التقنية والذكاء الاصطناعي في خدمة العمل التربوي.</p>
+      <div class="kick">اللغات</div>
+      <h2>أتواصل <em>بوضوح</em></h2>
     </div>
-    <div class="duo">
-      <a class="proj card reveal" href="badir/">
-        <div class="shot"><div class="hexes" id="hexes"></div></div>
-        <div class="body">
-          <h3>منصة مسابقات «بادر» التفاعلية</h3>
-          <p>أربع ألعاب جماعية للحلقات والأنشطة، يُدار بعضها من جوال المقدّم مباشرة.</p>
-          <div class="tags"><span>HTML & CSS</span><span>JavaScript</span><span>ذكاء اصطناعي</span><span>تصميم تفاعلي</span></div>
-          <span class="btn" style="padding:10px 18px"><i class="fas fa-gamepad"></i>افتح المنصّة</span>
-        </div>
-      </a>
+    <div class="duo" style="grid-template-columns:1fr">
       <div class="langs card reveal">
         <div class="kick" style="margin:0">اللغات</div>
         <div class="lang">
@@ -561,7 +551,7 @@ footer a:hover{color:var(--amber)}
 </section>
 
 <footer>
-  <div class="wrap">نواف مروان حسان محمد · الرياض · <a href="badir/">منصة بادر</a></div>
+  <div class="wrap">نواف مروان حسان محمد · الرياض</div>
 </footer>
 
 <a class="wafab" id="fab" href="https://wa.me/966509915766" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب"><i class="fab fa-whatsapp"></i></a>
@@ -662,14 +652,6 @@ footer a:hover{color:var(--amber)}
   $('#row1').innerHTML = rowHTML(TR.slice(0, 4).concat(TR.slice(0, 4)));
   $('#row2').innerHTML = rowHTML(TR.slice(4).concat(TR.slice(4)));
 
-  /* ---- project hexes ---- */
-  var L = 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي'.split(''), hx = $('#hexes'), cells = [];
-  for (var h = 0; h < 18; h++){ var sp = document.createElement('span'); sp.textContent = L[(h * 7) % L.length]; hx.appendChild(sp); cells.push(sp); }
-  setInterval(function(){
-    var c = cells[Math.floor(Math.random() * cells.length)];
-    c.className = c.className ? '' : (Math.random() < .5 ? 'a' : 'b');
-  }, 500);
-
   /* ---- certificate flip ---- */
   var cert = $('#cert');
   function flip(){ cert.classList.toggle('flip'); }
@@ -681,7 +663,6 @@ footer a:hover{color:var(--amber)}
     ['fas fa-star', 'لماذا يجب أن نوظّفك؟', 'لأني أجمع ثلاثة أشياء نادرًا ما تجتمع: <b>دقة العمل الإداري</b>، و<b>مهارة تقنية</b> في Excel والتصميم والويب، و<b>توظيف الذكاء الاصطناعي</b> لإنجاز المهام أسرع وأتقن.'],
     ['fas fa-bolt', 'ما أقوى مهاراتك؟', 'Excel بمستوى متقدم، والتصميم على Canva، وتوظيف أدوات الذكاء الاصطناعي مثل Claude في الأعمال الإدارية والتعليمية.'],
     ['fas fa-graduation-cap', 'كيف تتعلّم وتتطوّر؟', 'ذاتيًا وباستمرار: أكثر من <b>106 ساعات تدريبية</b> موثّقة في التقنية والعمل التربوي، وتخرّجت من الثانوية بمعدل <b>97.35%</b>.'],
-    ['fas fa-eye', 'هل لديك عمل نستطيع رؤيته؟', 'نعم! منصة مسابقات «بادر» التفاعلية: أربع ألعاب جماعية للحلقات. <a href="badir/">جرّبها الآن</a>'],
     ['fas fa-calendar-check', 'متى تستطيع البدء؟', 'فورًا 🚀 أنا متاح للعمل الآن، و<a href="#contact">التواصل معي</a> سهل.']
   ];
   var qs = $('#qs'), msgs = $('#msgs'), busy = false;

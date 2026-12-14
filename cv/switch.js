@@ -5,9 +5,10 @@
   var PAGES = [
     ['', 'الكلاسيكي', '✦'],
     ['cv/os/', 'سطح المكتب', '🖥️'],
-    ['cv/galaxy/', 'المجرّة', '🪐'],
     ['cv/interview/', 'المقابلة', '🎬'],
-    ['cv/sheet/', 'جدول Excel', '📊']
+    ['cv/metro/', 'مترو الرياض', '🚇'],
+    ['cv/magazine/', 'مجلة الغلاف', '📰'],
+    ['cv/calligraphy/', 'الخط العربي', '✒️']
   ];
   var here = location.href.split('#')[0].split('?')[0];
   var css = document.createElement('style');

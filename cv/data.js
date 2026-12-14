@@ -11,12 +11,6 @@ window.CV = {
   objective: 'أسعى للانضمام إلى فريق عمل احترافي في مجال إدخال البيانات أو المساندة الإدارية أو التصميم، مع رغبة حقيقية في التطور والإضافة الفعلية.',
   roles: ['إدخال البيانات', 'المساندة الإدارية', 'التصميم الجرافيكي', 'توظيف الذكاء الاصطناعي'],
   edu: { title: 'الثانوية العامة', grade: 'امتياز', gpa: 97.35 },
-  stats: [
-    { v: 97.35, dec: 2, suf: '%', t: 'معدّل الثانوية · امتياز' },
-    { v: 106, pre: '+', t: 'ساعة تدريبية موثّقة' },
-    { v: 6, t: 'دورات وبرامج تدريبية' },
-    { v: 3, t: 'جهات أعمل معها حاليًا' }
-  ],
   skills: [
     { t: 'Microsoft Office', i: 'fab fa-microsoft', items: [['Excel', 'متقدم', 88], ['Word', 'ممتاز', 92], ['PowerPoint', 'ممتاز', 92]], more: ['Outlook', 'Teams'] },
     { t: 'الذكاء الاصطناعي', i: 'fas fa-wand-magic-sparkles', items: [['Claude', 'ممتاز', 94]], more: ['ChatGPT', 'Gemini', 'أتمتة المهام'] },
@@ -26,11 +20,10 @@ window.CV = {
     { t: 'الحاسب', i: 'fas fa-desktop', items: [['Windows', 'متمرّس', 90]], more: ['إدارة الملفات', 'البحث الرقمي'] }
   ],
   jobs: [
-    { role: 'سكرتير', org: 'مركز أسوة لخدمة السيرة النبوية', i: 'fas fa-book-quran', c: '#f5b74a', logo: 'uswah.png', lb: '#ffffff' },
-    { role: 'مجمع حلقات جامع الحوامي', org: 'جمعية مكنون', i: 'fas fa-mosque', c: '#4fd1c5', logo: 'hawami-gold.png', lb: '#16130e' },
-    { role: 'مساعد مشرف تربوي', org: 'جمعية أفياء الشبابية', i: 'fas fa-user-graduate', c: '#9b8cff', logo: 'afyaa.png', lb: '#ffffff' }
+    { role: 'سكرتير', org: 'مركز أسوة لخدمة السيرة النبوية', logo: 'uswah.png', lb: '#ffffff' },
+    { role: 'مجمع حلقات جامع الحوامي', org: 'جمعية مكنون', logo: 'hawami-gold.png', lb: '#16130e' },
+    { role: 'مساعد مشرف تربوي', org: 'جمعية أفياء الشبابية', logo: 'afyaa.png', lb: '#ffffff' }
   ],
-  cert: { t: 'إعداد الممارسين العاملين في البيئات التربوية', from: 'جمعية أفياء الشبابية', h: 21, kind: 'شهادة إتمام برنامج' },
   courses: [
     { t: 'بناء هيكل مواقع الويب (HTML & CSS)', from: 'منصة سطر', h: 85, i: 'fas fa-code' },
     { t: 'إعداد الممارسين العاملين في البيئات التربوية', from: 'جمعية أفياء الشبابية', h: 21, i: 'fas fa-chalkboard-user' },

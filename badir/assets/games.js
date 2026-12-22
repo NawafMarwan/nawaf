@@ -4,10 +4,10 @@
    ستختفي من الصفحة الرئيسية، ومن يفتح رابطها مباشرة تظهر له رسالة «غير متاحة حاليًا».
    ============================================================ */
 window.BADIR_GAMES = [
-  { id:'huroof', on:true,  name:'بادِر',        icon:'ب', grad:'linear-gradient(135deg,#a78bfa,#e879f9)', desc:'تحدّي الحروف · لوح خلية النحل · من يربط خطّه أولًا يفوز' },
-  { id:'wbas',   on:true,  name:'بادر وبس',     icon:'✦', grad:'linear-gradient(135deg,#ffe08a,#f4a52b)', desc:'الإجابات الأشهر · أسئلة شرعية وتاريخية · 6 أو 8 أو 10 إجابات' },
-  { id:'board',  on:true,  name:'لوحة الأسئلة', icon:'▦', grad:'linear-gradient(135deg,#3fb6a8,#7a6ff0)', desc:'تصنيفات وأسئلة من 100 إلى 1000 نقطة · 2 إلى 6 فرق · مضاعفة وحرمان' },
-  { id:'whoami', on:true,  name:'من أنا؟',      icon:'؟', grad:'linear-gradient(135deg,#f472b6,#7a6ff0)', desc:'تلميحات تتكشّف واحدًا بعد الآخر · كلما خمّنت أبكر ربحت أكثر', isNew:true },
+  { id:'huroof', on:true,  name:'حروف مع بادر', icon:'ب', grad:'linear-gradient(135deg,#a78bfa,#e879f9)', desc:'تحدّي الحروف · لوح خلية النحل · من يربط خطّه أولًا يفوز' },
+  { id:'wbas',   on:true,  name:'بادر فيود',    icon:'✦', grad:'linear-gradient(135deg,#ffe08a,#f4a52b)', desc:'الإجابات الأشهر · أسئلة شرعية وتاريخية · 6 أو 8 أو 10 إجابات' },
+  { id:'board',  on:true,  name:'بنك الأسئلة',  icon:'▦', grad:'linear-gradient(135deg,#3fb6a8,#7a6ff0)', desc:'تصنيفات وأسئلة من 100 إلى 1000 نقطة · 2 إلى 6 فرق · مضاعفة وحرمان' },
+  { id:'whoami', on:true,  name:'من أنا',       icon:'؟', grad:'linear-gradient(135deg,#f472b6,#7a6ff0)', desc:'تلميحات تتكشّف واحدًا بعد الآخر · كلما خمّنت أبكر ربحت أكثر', isNew:true },
 ];
 
 /* حماية صفحة اللعبة نفسها إذا كانت موقوفة */

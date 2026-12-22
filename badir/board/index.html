@@ -258,7 +258,7 @@ body.phone .steal button{pointer-events:none;opacity:.55}
     <div class="verdict" id="qVerdict"></div>
     <div class="mbtns" id="qBtns"><span class="wait phone-only">📱 بانتظار حكم المقدّم…</span>
       <button class="btn ok local-only" id="bOk">✓ صحيحة</button><button class="btn no local-only" id="bNo">✗ خاطئة</button>
-      <button class="btn local-only" id="bShow">👁 إظهار الإجابة</button><button class="btn local-only" id="bCancel">إلغاء السؤال</button></div>
+      <button class="btn local-only" id="bShow">👁 إظهار الإجابة</button><button class="btn local-only" id="bSwap">🔄 تغيير السؤال</button><button class="btn local-only" id="bCancel">إلغاء السؤال</button></div>
     <div class="steal" id="qSteal" hidden></div>
     <div class="mbtns" id="qNextB" hidden><button class="btn primary local-only" id="bBack">العودة للوحة ←</button></div>
   </div>
@@ -397,7 +397,8 @@ function newMatch(){
   const order = CATS.filter(c => S.cats.includes(c.id));
   S.board = order.map(c => { const pick = {}, k = {}; for (const lv of ALL_LV){ pick[lv] = shuffle(c.q[lv].slice()); k[lv] = 0; }
     return { id:c.id, name:c.name, cells: ROWS.map(lv => { const [q,a] = pick[lv][k[lv]++]; return { lv, q, a, used:false, by:-1, res:'' }; }) }; });
-  S.turn = 0; S.open = null; S.phase = 'board'; S.over = false; stopTimer(); stopConfetti();
+  S.turn = 0; S.open = null; S.phase = 'board'; S.over = false;
+  S.seen = new Set(); stopTimer(); stopConfetti();
   $('#qModal').classList.remove('on'); $('#endModal').classList.remove('on');
   render();
 }
@@ -476,6 +477,23 @@ function steal(i){
   o.verdict += ` · ↪ +${x.lv} لـ ${t.name}`; $('#qVerdict').textContent = o.verdict;
   tone(880,.12); setTimeout(() => tone(1320,.2),120); drawSteal(); render();
 }
+/* تغيير السؤال المعروض بسؤال آخر من نفس التصنيف (نفس الفئة أولًا) */
+function swapQ(){
+  if (S.phase !== 'ask' || !S.open) return;
+  const o = S.open, col = S.board[o.c], x = col.cells[o.r], cat = CATS.find(c => c.id === col.id); if (!cat) return;
+  S.seen = S.seen || new Set();
+  S.seen.add(x.q);
+  const onBoard = new Set(S.board.flatMap(c => c.cells.map(y => y.q)));
+  const free = lv => (cat.q[lv] || []).filter(([q]) => !onBoard.has(q) && !S.seen.has(q));
+  let pool = free(x.lv);
+  if (!pool.length) pool = ALL_LV.flatMap(free);
+  if (!pool.length){ $('#qVerdict').textContent = 'ما فيه أسئلة بديلة في هذا التصنيف'; $('#qVerdict').className = 'verdict'; return; }
+  const [q, a] = pool[Math.random() * pool.length | 0];
+  x.q = q; x.a = a;
+  $('#qText').textContent = q; $('#qAnsT').textContent = a;
+  $('#qAns').classList.remove('on'); $('#qVerdict').textContent = '🔄 تم تغيير السؤال'; $('#qVerdict').className = 'verdict';
+  startTimer(); tone(520,.1); render();
+}
 function cancelQ(){
   if (S.phase !== 'ask') return;
   stopTimer(); S.open = null; S.phase = 'board'; $('#qModal').classList.remove('on'); render();
@@ -508,6 +526,7 @@ $('#grid').addEventListener('click', e => { if (!localMode()) return; const b = 
 $('#bOk').onclick = () => localMode() && judge(true); $('#bNo').onclick = () => localMode() && judge(false);
 $('#bCancel').onclick = () => localMode() && cancelQ(); $('#bBack').onclick = () => localMode() && backToBoard();
 $('#qSteal').addEventListener('click', e => { if (!localMode()) return; const b = e.target.closest('[data-steal]'); if (b) steal(+b.dataset.steal); });
+$('#bSwap').onclick = () => localMode() && swapQ();
 $('#bShow').onclick = () => { if (localMode()) $('#qAns').classList.add('on'); };
 $('#again').onclick = () => localMode() && newMatch();
 $('#endBtn').onclick = () => confirmBox('إنهاء المسابقة؟', 'تُعرض النتيجة الحالية والترتيب.', endMatch);
@@ -594,6 +613,7 @@ function onCmd(raw){
   R.seen = Date.now(); if (m.k === 'ping' || !$('#game').classList.contains('on') || document.querySelector('#confirmModal.on')) return;
   if (m.k === 'pick') pick(+m.c, +m.r); else if (m.k === 'ok') judge(true); else if (m.k === 'no') judge(false);
   else if (m.k === 'steal') steal(+m.i);
+  else if (m.k === 'swap') swapQ();
   else if (m.k === 'cancel') cancelQ(); else if (m.k === 'back') backToBoard(); else if (m.k === 'dbl') armDouble(+m.i);
   else if (m.k === 'ban') ban(+m.i, +m.t); else if (m.k === 'adj') adjust(+m.i, +m.d); else if (m.k === 'turn'){ if (S.phase === 'board' && S.teams[+m.i]) { S.turn = +m.i; render(); } }
   else if (m.k === 'pause') S.paused = !S.paused; else if (m.k === 'end') endMatch(); else if (m.k === 'again') newMatch();
@@ -655,7 +675,7 @@ function pRender(){
       <div class="qtext">${esc(q.q)}</div>
       <div class="ans"><small>الإجابة (تظهر لك فقط)</small><b style="font-size:22px">${esc(q.a)}</b></div>
       ${s.phase === 'done' ? `<div class="verdict">${esc(q.verdict)}</div>${!q.ok && q.stole < 0 ? `<div style="margin-top:8px;font-weight:800;font-size:13px;opacity:.8">جاوب فريق ثاني صح؟ حوّل له ${q.lv} نقطة:</div><div class="pact" style="margin-top:6px">${T.map((t,i) => i === q.team ? '' : `<button class="btn" data-k="steal" data-i="${i}" style="background:${t.c};color:#fff">${esc(t.name)} +${q.lv}</button>`).join('')}</div>` : ''}<div class="pact" style="margin-top:8px"><button class="btn primary wide" data-k="back">العودة للوحة ←</button></div>`
-        : `<div class="pact" style="margin-top:8px"><button class="btn ok" data-k="ok">✓ صحيحة</button><button class="btn no" data-k="no">✗ خاطئة</button><button class="btn wide" data-k="cancel">إلغاء السؤال</button></div>${powers}`}`;
+        : `<div class="pact" style="margin-top:8px"><button class="btn ok" data-k="ok">✓ صحيحة</button><button class="btn no" data-k="no">✗ خاطئة</button><button class="btn" data-k="swap">🔄 تغيير السؤال</button><button class="btn" data-k="cancel">إلغاء السؤال</button></div>${powers}`}`;
   } else $('#pQ').innerHTML = pray + `<div style="font-weight:800;margin-bottom:6px">اختر سؤالًا لـ <span style="color:${cur.c}">${esc(cur.name)}</span> من اللوحة 👇</div>${powers}<div class="pact" style="margin-top:8px"><button class="btn wide" data-k="end">إنهاء المسابقة</button></div>`;
   const cols = s.heads.length;
   $('#pGrid').style.gridTemplateColumns = `repeat(${cols},1fr)`;

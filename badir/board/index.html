@@ -477,7 +477,7 @@ function steal(i){
   o.verdict += ` · ↪ +${x.lv} لـ ${t.name}`; $('#qVerdict').textContent = o.verdict;
   tone(880,.12); setTimeout(() => tone(1320,.2),120); drawSteal(); render();
 }
-/* تغيير السؤال المعروض بسؤال آخر من نفس التصنيف (نفس الفئة أولًا) */
+/* تغيير السؤال المعروض بسؤال آخر من نفس التصنيف ونفس الفئة */
 function swapQ(){
   if (S.phase !== 'ask' || !S.open) return;
   const o = S.open, col = S.board[o.c], x = col.cells[o.r], cat = CATS.find(c => c.id === col.id); if (!cat) return;
@@ -485,9 +485,8 @@ function swapQ(){
   S.seen.add(x.q);
   const onBoard = new Set(S.board.flatMap(c => c.cells.map(y => y.q)));
   const free = lv => (cat.q[lv] || []).filter(([q]) => !onBoard.has(q) && !S.seen.has(q));
-  let pool = free(x.lv);
-  if (!pool.length) pool = ALL_LV.flatMap(free);
-  if (!pool.length){ $('#qVerdict').textContent = 'ما فيه أسئلة بديلة في هذا التصنيف'; $('#qVerdict').className = 'verdict'; return; }
+  const pool = free(x.lv);
+  if (!pool.length){ $('#qVerdict').textContent = `ما فيه أسئلة بديلة من فئة ${x.lv} في هذا التصنيف`; $('#qVerdict').className = 'verdict'; return; }
   const [q, a] = pool[Math.random() * pool.length | 0];
   x.q = q; x.a = a;
   $('#qText').textContent = q; $('#qAnsT').textContent = a;

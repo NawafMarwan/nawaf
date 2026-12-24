@@ -15,7 +15,7 @@ window.CV = {
     { t: 'Microsoft Office', i: 'fab fa-microsoft', items: [['Excel', 'متقدم', 88], ['Word', 'ممتاز', 92], ['PowerPoint', 'ممتاز', 92]], more: ['Outlook', 'Teams'] },
     { t: 'الذكاء الاصطناعي', i: 'fas fa-wand-magic-sparkles', items: [['Claude', 'ممتاز', 94]], more: ['ChatGPT', 'Gemini', 'أتمتة المهام'] },
     { t: 'البيانات والإنتاجية', i: 'fas fa-database', items: [['إدخال البيانات', 'ممتاز', 93], ['تنظيم السجلات والأرشفة', 'متقدم', 88], ['التقارير والملخصات', 'متقدم', 86]], more: ['Google Drive', 'Google Docs'] },
-    { t: 'التصميم', i: 'fas fa-pen-nib', items: [['Canva', 'ممتاز', 92]], more: ['منشورات', 'بروشورات', 'عروض مرئية'] },
+    { t: 'التصميم', i: 'fas fa-pen-nib', items: [['Canva', 'ممتاز', 92]], more: ['منشورات', 'عروض مرئية'] },
     { t: 'تطوير الويب', i: 'fas fa-code', items: [['HTML', 'ممتاز', 90], ['CSS', 'ممتاز', 88]], more: ['صفحات متجاوبة'] },
     { t: 'الحاسب', i: 'fas fa-desktop', items: [['Windows', 'متمرّس', 90]], more: ['إدارة الملفات', 'البحث الرقمي'] }
   ],

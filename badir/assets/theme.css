@@ -44,3 +44,5 @@ html[data-theme="dark"]{
   display:flex;align-items:center;justify-content:center;background:var(--glass);color:var(--ink);border:1px solid var(--line);
   box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .2s}
 .theme-btn:hover{transform:rotate(-15deg) scale(1.06)}
+/* شعار اللعبة في بطاقة البداية */
+.glogo{display:block;margin:0 auto 6px;width:88px;height:88px}

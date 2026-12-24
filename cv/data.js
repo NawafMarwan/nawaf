@@ -21,7 +21,7 @@ window.CV = {
   ],
   jobs: [
     { role: 'سكرتير', org: 'مركز أسوة لخدمة السيرة النبوية', logo: 'uswah.png', lb: '#ffffff' },
-    { role: 'مجمع حلقات جامع الحوامي', org: 'جمعية مكنون', logo: 'hawami-gold.png', lb: '#16130e' },
+    { role: 'مشرف تعليمي', org: 'مجمع حلقات جامع الحوامي، جمعية مكنون', logo: 'hawami-gold.png', lb: '#16130e' },
     { role: 'مساعد مشرف تربوي', org: 'جمعية أفياء الشبابية', logo: 'afyaa.png', lb: '#ffffff' }
   ],
   courses: [

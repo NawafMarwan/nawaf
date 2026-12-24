@@ -151,7 +151,7 @@
     function show(i){
       var j = C.jobs[i];
       $$('.fold', g).forEach(function(f){ f.classList.toggle('on', +f.dataset.i === i); });
-      d.innerHTML = '<div class="det"><div class="lg lgo" style="background:' + j.lb + '">' + '<img src="cv/logos/' + j.logo + '" alt="' + j.org + '">' + '</div><div><h3>' + j.role + '</h3><p>' + j.org + '</p><div class="now"><i></i>على رأس العمل</div></div></div>';
+      d.innerHTML = '<div class="det"><div class="lg lgo" style="background:' + j.lb + '">' + '<img src="cv/logos/' + j.logo + '" alt="' + j.org + '">' + '</div><div><h3>' + j.role + '</h3><p>' + j.org + '</p></div></div>';
     }
     g.addEventListener('click', function(e){ var f = e.target.closest('.fold'); if (f) show(+f.dataset.i); });
     show(0);
@@ -222,10 +222,14 @@
     setTimeout(function(){
       $('#boot').classList.add('off');
       $$('.ico').forEach(function(ic, i){ setTimeout(function(){ ic.classList.add('in'); }, 120 + i * 70); });
-      setTimeout(function(){ if (!phone()) open('about'); }, 700);
+      // رابط مباشر لنافذة: nawaf1.com/#skills
+      var want = asked();
+      setTimeout(function(){ if (want) open(want); else if (!phone()) open('about'); }, 700);
       setTimeout(function(){ $('#notif').classList.add('on'); }, phone() ? 900 : 2600);
       setTimeout(function(){ $('#notif').classList.remove('on'); }, phone() ? 7000 : 11000);
     }, 250);
   }
+  function asked(){ var k = location.hash.slice(1); return ORDER.indexOf(k) > -1 ? k : ''; }
+  addEventListener('hashchange', function(){ if (booted && asked()) open(asked()); });
   $('#boot').addEventListener('click', done);
 })();

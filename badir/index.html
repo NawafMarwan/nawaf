@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/theme.css">
+<script src="assets/auth.js"></script>
 <script src="assets/theme.js"></script>
 <script src="assets/games.js"></script>
 <style>
@@ -56,6 +57,7 @@ main{position:relative;z-index:1;width:min(1120px,100%);min-height:100vh;min-hei
 .w-nav button:hover{background:var(--glass2)}
 .w-bar{width:120px;height:4px;border-radius:4px;background:var(--glass2);overflow:hidden}
 .w-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand1),var(--gold))}
+.logout{position:fixed;z-index:5;right:14px;bottom:14px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:800 13px 'Cairo',sans-serif;cursor:pointer}
 @media (max-width:700px){main{padding-inline:10px}.new{top:9px;left:7px;font-size:0;padding:0;width:9px;height:9px}.wisdom{padding:24px 16px 18px}}
 @media (max-height:820px){.w-body{min-height:110px}}
 @media (prefers-reduced-motion:reduce){.bub,.logo{animation:none}}
@@ -88,6 +90,8 @@ main{position:relative;z-index:1;width:min(1120px,100%);min-height:100vh;min-hei
   </section>
 
 </main>
+
+<button class="logout" id="logout" type="button">تسجيل الخروج</button>
 
 <script src="home.js"></script>
 </body>

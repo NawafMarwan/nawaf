@@ -90,3 +90,5 @@ const W = [
   nav.style.setProperty('--n', list.length);   // كل الألعاب في صف واحد
   nav.innerHTML = list.map(g => `<a class="game" href="${esc(g.id)}/" title="${esc(g.desc)}" style="--g:${g.grad}">${g.isNew ? '<span class="new">جديد</span>' : ''}<img src="assets/logos/${esc(g.id)}.svg" alt="" width="96" height="96"><b>${esc(g.name)}</b></a>`).join('');
 })();
+
+document.getElementById('logout').onclick = () => window.BADIR_AUTH.logout();

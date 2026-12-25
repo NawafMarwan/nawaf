@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فريق بادر — تسجيل الدخول</title>
+<link rel="icon" href="../assets/logos/huroof.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css">
+<script src="../assets/auth.js"></script>
+<script src="../assets/theme.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(120% 120% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);color:var(--ink);overflow-x:hidden}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.bub{position:absolute;border-radius:50%;opacity:var(--bub-op);animation:drift var(--d) ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(var(--x),var(--y)) scale(1.12)}}
+main{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 16px 70px}
+.card{width:min(420px,100%);padding:26px clamp(18px,6vw,32px) 28px;border-radius:28px;background:var(--card-grad);border:1px solid var(--line);box-shadow:var(--shadow)}
+.logos{display:flex;justify-content:center;gap:10px}.logos img{width:38px;height:38px}
+h1{text-align:center;font-size:clamp(40px,12vw,54px);font-weight:900;line-height:1.5;background:var(--logo-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);font-weight:700;font-size:15px;margin-bottom:18px}
+label{display:block;font-weight:800;font-size:14px;margin:14px 2px 6px}
+.in{width:100%;height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--glass);color:var(--ink);font:700 17px 'Cairo',system-ui,sans-serif;direction:ltr;text-align:left}
+.in:focus-visible,button:focus-visible,.rem input:focus-visible{outline:3px solid var(--accent2);outline-offset:1px}
+.pw{position:relative}.pw .in{padding-right:76px}
+.pw button{position:absolute;right:6px;top:6px;height:40px;min-width:62px;border:0;border-radius:10px;background:var(--glass2);color:var(--ink);font:800 13px 'Cairo',sans-serif;cursor:pointer}
+.rem{display:flex;align-items:center;gap:10px;margin:14px 2px 0;min-height:36px;font-weight:700;cursor:pointer}.rem input{width:20px;height:20px;accent-color:var(--accent1)}
+.err{min-height:26px;margin-top:6px;text-align:center;font-weight:800;font-size:14.5px;color:#c62f45}html[data-theme="dark"] .err{color:#ff8b9a}
+.go{width:100%;height:54px;margin-top:4px;border:0;border-radius:16px;background:linear-gradient(100deg,#5a4fd6,#7a6ce8);color:#fff;font:900 18px 'Cairo',sans-serif;cursor:pointer}
+.go:disabled{opacity:.7;cursor:wait}
+@media (prefers-reduced-motion:reduce){.bub{animation:none}}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="bub" style="left:-10vmax;top:-8vmax;width:46vmax;height:46vmax;background:radial-gradient(circle at 35% 35%,#7c3aed,transparent 68%);--d:19s;--x:6vmax;--y:4vmax"></div>
+  <div class="bub" style="right:-8vmax;top:-4vmax;width:38vmax;height:38vmax;background:radial-gradient(circle at 35% 35%,#db2777,transparent 68%);--d:23s;--x:-5vmax;--y:6vmax"></div>
+  <div class="bub" style="right:-12vmax;bottom:-14vmax;width:52vmax;height:52vmax;background:radial-gradient(circle at 35% 35%,#6d28d9,transparent 68%);--d:27s;--x:-6vmax;--y:-4vmax"></div>
+  <div class="bub" style="left:-6vmax;bottom:-10vmax;width:40vmax;height:40vmax;background:radial-gradient(circle at 35% 35%,#b45309,transparent 68%);--d:21s;--x:5vmax;--y:-5vmax"></div>
+</div>
+
+<main>
+  <form class="card" id="form" method="post" autocomplete="on">
+    <div class="logos" aria-hidden="true"><img src="../assets/logos/huroof.svg" alt=""><img src="../assets/logos/wbas.svg" alt=""><img src="../assets/logos/board.svg" alt=""><img src="../assets/logos/whoami.svg" alt=""><img src="../assets/logos/duel.svg" alt=""></div>
+    <h1>فريق بادر</h1>
+    <p class="sub">سجّل دخولك للمتابعة</p>
+    <label for="username">اسم المستخدم</label>
+    <input class="in" id="username" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <label for="password">كلمة المرور</label>
+    <div class="pw"><input class="in" id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="show" aria-controls="password">إظهار</button></div>
+    <label class="rem"><input type="checkbox" id="remember" checked>تذكّرني على هذا الجهاز</label>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="go" type="submit">دخول</button>
+  </form>
+</main>
+<script src="login.js"></script>
+</body>
+</html>

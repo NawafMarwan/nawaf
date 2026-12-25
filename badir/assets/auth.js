@@ -2,7 +2,7 @@
    لا تُكتب هنا كلمة المرور، بل بصمة مشتقة منها (PBKDF2). تغيير الملح والبصمة يُخرج كل الأجهزة.
    تنبيه: الموقع ثابت والمستودع عام، فهذه بوابة للزوار وليست حماية لأسرار. */
 (function(){
-  var SALT = 'a20188a36672213b364cfacc71f8d419', HASH = '33f12c2fdc67cc54a623e3d3f18c5197cb7accc915214fa4943bbb2e7b70ee90', ROUNDS = 600000, KEY = 'badir.auth';
+  var SALT = '5cfa7a68c772155292816932c48f5688', HASH = 'ad820927eb5328128d3e5db5a744826dfbc477af217794bd744fc3e2bf9f6991', ROUNDS = 600000, KEY = 'badir.auth';
   var root = document.documentElement;
   var base = new URL('..', document.currentScript.src);        // مجلد بادر
   var stores = ['localStorage', 'sessionStorage'];

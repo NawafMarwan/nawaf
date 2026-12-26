@@ -43,10 +43,12 @@ async function newDuel(){
   stopConfetti(); $('#endModal').classList.remove('on');
   Object.assign(S, { clk:[S.time*1000, S.time*1000], turn:S.first, q:makeQueue(), i:0, missed:[], hist:[], paused:false, win:-1, phase:'ready', cnt:0 }); S.first = 1 - S.first; S.step++;
   capOff(); render();
-  let n = 0; const files = S.q.map(x => x.f), tick = () => { if (my === run) $('#big').innerHTML = `<small>نجهّز الصور… ${Math.round(100*n/files.length)}%</small>`; };
+  let n = 0; const list = S.q.map(x => x.f), files = list.slice(0, 60), tick = () => { if (my === run) $('#big').innerHTML = `<small>نجهّز الصور… ${Math.round(100*n/files.length)}%</small>`; };
   $('#big').hidden = false; tick();
   const bad = new Set();
   const all = Promise.all(files.map(f => load(f).then(ok => { n++; if (!ok) bad.add(f); tick(); })));
+  /* الأقسام الكبيرة: نبدأ بأول 60 صورة والباقي يُحمّل أثناء اللعب */
+  all.then(() => list.slice(60).forEach(f => load(f).then(ok => { if (!ok && my === run) S.q = S.q.filter((x, i) => i <= S.i || x.f !== f); })));
   await Promise.race([all, new Promise(r => setTimeout(r, 20000))]);
   if (my !== run) return;
   S.q = S.q.filter(x => !bad.has(x.f));

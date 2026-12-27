@@ -73,7 +73,7 @@ body:has(#presenter.on) .theme-btn{display:none}
 .note{text-align:center;color:var(--muted);font-weight:700;font-size:14px;margin-top:8px}
 #game{flex-direction:column;padding:10px 14px;gap:9px}
 .top{display:flex;align-items:center;justify-content:center;min-height:44px;flex:none}
-.top .logo{font-size:clamp(24px,4.4vh,40px)}
+.top .logo{font-size:clamp(24px,4.4vh,40px);animation:none}
 .arena{flex:1;min-height:0;display:grid;grid-template-columns:minmax(130px,13vw) minmax(0,1fr) minmax(130px,13vw);gap:12px}
 .solo .arena{grid-template-columns:minmax(130px,13vw) minmax(0,1fr)}.solo #pl1{display:none}
 .pl{border-radius:22px;border:1px solid var(--line);background:var(--card-grad);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 8px;text-align:center;opacity:.6;min-width:0;transition:opacity .25s,box-shadow .25s}
@@ -89,7 +89,7 @@ html[data-theme="dark"] .pl .ck{filter:brightness(1.35)}
 .legend{display:flex;gap:4px}.legend span{font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:8px;white-space:nowrap}
 .mapbox{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:var(--sea);--sea:#dfe6f7;--land:#cbd2ea;--mine:#a5acd6;--edge:#f6f8ff}
 html[data-theme="dark"] .mapbox{--sea:#14182c;--land:#282d4a;--mine:#535b90;--edge:#14182c}
-#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#map{display:block;position:absolute;left:-50%;top:-50%;width:200%;height:200%;will-change:transform;touch-action:none;cursor:grab}
 #map path,#map circle{stroke:var(--edge);stroke-width:.8;vector-effect:non-scaling-stroke}
 #map .land{fill:var(--land)}#map .c,#map .dot{fill:var(--mine);transition:fill .35s}
 #lab{font-family:'Cairo',sans-serif;font-weight:900;text-anchor:middle;fill:var(--ink);stroke:var(--sea);paint-order:stroke;stroke-linejoin:round;pointer-events:none}
@@ -280,6 +280,6 @@ kbd{font:700 11px Cairo,sans-serif;opacity:.65;margin-inline-start:4px}
 <script src="../duel/data.js?v=00c1c750"></script>
 <script src="geo.js?v=c1f9f542"></script>
 <script src="../assets/pray.js?v=6ba9b31e"></script>
-<script src="game.js?v=51d81bbb"></script>
+<script src="game.js?v=2e458d6a"></script>
 </body>
 </html>

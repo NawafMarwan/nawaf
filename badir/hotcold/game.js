@@ -93,21 +93,29 @@ function capOff(){ clearTimeout(capT); $('#cap').className = ''; }
 const SMALL = 18, svg = $('#map'), V = { x:0, y:0, w:G.w, h:G.h }; let raf = 0;
 svg.innerHTML = `<path class="land" d="${G.land}"/>` + ORDER.map(i => `<path class="c" data-i="${i}" d="${G.c[i].d}"/>`).join('') + ORDER.filter(i => G.c[i].s < SMALL).map(i => `<circle class="dot" data-i="${i}" cx="${G.c[i].x}" cy="${G.c[i].y}"/>`).join('') + '<text id="lab"></text>';
 const lab = svg.querySelector('#lab');
+/* الحركة السريعة: أثناء السحب والتقريب نحرّك الصورة المرسومة نفسها (transform)، ولا نعيد رسم الحدود إلا بعد التوقف.
+   عنصر الخريطة ضعف حجم الإطار حتى لا تظهر حواف فارغة أثناء السحب. V المنظر الحالي، وC آخر منظر مرسوم */
+const box = $('.mapbox'), C = { x:0, y:0, w:G.w }; let frame = 0, idleT = 0, moving = false;
+const unit = w => Math.max(1, Math.min(box.clientWidth, box.clientHeight*G.w/G.h)) / w;   // بكسل لكل وحدة خريطة
+const midY = v => v.y + v.w*G.h/G.w/2;
+function sizes(w){ const px = 1/unit(w); svg.querySelectorAll('.dot').forEach(d => d.setAttribute('r', G.c[d.dataset.i].s > 16*px ? 0 : 5.5*px)); lab.setAttribute('font-size', 17*px); lab.setAttribute('stroke-width', 4*px); if (lab.dataset.i) lab.setAttribute('y', G.c[lab.dataset.i].y - 11*px); }
+function commit(){ clearTimeout(idleT); cancelAnimationFrame(frame); frame = 0; moving = false; const k = unit(V.w), w = 2*box.clientWidth/k, h = 2*box.clientHeight/k;
+  svg.setAttribute('viewBox', `${V.x + V.w/2 - w/2} ${midY(V) - h/2} ${w} ${h}`); svg.style.transform = ''; Object.assign(C, { x:V.x, y:V.y, w:V.w }); sizes(V.w); }
+function shift(){ frame = 0; const k = unit(V.w); svg.style.transform = `translate(${(C.x + C.w/2 - V.x - V.w/2)*k}px,${(midY(C) - midY(V))*k}px) scale(${C.w/V.w})`; }
 function setV(v){
   const w = Math.min(G.w, Math.max(110, v.w)), h = w*G.h/G.w; V.w = w; V.h = h; V.x = Math.min(G.w - w, Math.max(0, v.x)); V.y = Math.min(G.h - h, Math.max(0, v.y));
-  svg.setAttribute('viewBox', `${V.x} ${V.y} ${w} ${h}`);
-  const px = w / Math.max(1, Math.min(svg.clientWidth, svg.clientHeight*G.w/G.h));   // وحدة الخريطة لكل بكسل
-  svg.querySelectorAll('.dot').forEach(d => d.setAttribute('r', G.c[d.dataset.i].s > 16*px ? 0 : 5.5*px)); lab.setAttribute('font-size', 17*px); lab.setAttribute('stroke-width', 4*px); if (lab.dataset.i) lab.setAttribute('y', G.c[lab.dataset.i].y - 11*px);
+  moving = true; if (!frame) frame = requestAnimationFrame(shift); clearTimeout(idleT); idleT = setTimeout(() => { if (ptr.size) idleT = setTimeout(commit, 400); else commit(); }, 140);
 }
-function fly(t){ cancelAnimationFrame(raf); const a = { ...V }, t0 = performance.now(), D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 650;
-  (function f(n){ const k = Math.min(1, Math.max(0, (n - t0)/D)), e = 1 - (1-k)**3; setV({ x:a.x+(t.x-a.x)*e, y:a.y+(t.y-a.y)*e, w:a.w+(t.w-a.w)*e }); if (k < 1) raf = requestAnimationFrame(f); })(t0); }
+function fly(t){ cancelAnimationFrame(raf); if (moving) commit(); sizes(Math.min(G.w, Math.max(110, t.w))); const a = { ...V }, t0 = performance.now(), D = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 650;
+  (function f(n){ const k = Math.min(1, Math.max(0, (n - t0)/D)), e = 1 - (1-k)**3; setV({ x:a.x+(t.x-a.x)*e, y:a.y+(t.y-a.y)*e, w:a.w+(t.w-a.w)*e }); if (k < 1) raf = requestAnimationFrame(f); else commit(); })(t0); }
 /* البعيدة تُعرض على خريطة العالم، والقريبة نقرّب عليها */
 function look(i){ if (i === null || i === undefined){ lab.textContent = ''; lab.dataset.i = ''; return fly({ x:0, y:0, w:G.w }); }
   const c = G.c[i], k = HEAT.indexOf(heatOf(i)), w = k < 0 ? Math.max(260, c.s*2.4) : k < 2 ? Math.max(380, c.s*2.4) : k === 2 ? 760 : G.w, h = w*G.h/G.w;
   lab.textContent = LAND[i].a; lab.dataset.i = i; lab.setAttribute('x', c.x); fly({ x:c.x - w/2, y:c.y - h/2, w }); }
 const zoom = (f, cx = V.x + V.w/2, cy = V.y + V.h/2) => { cancelAnimationFrame(raf); const w = Math.min(G.w, Math.max(110, V.w*f)), k = w/V.w; setV({ x:cx - (cx - V.x)*k, y:cy - (cy - V.y)*k, w }); };
 $('#zIn').onclick = () => zoom(.7); $('#zOut').onclick = () => zoom(1.43); $('#zAll').onclick = () => fly({ x:0, y:0, w:G.w });
-const at = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+const at = (x, y) => { const b = box.getBoundingClientRect(), k = unit(V.w); return [V.x + V.w/2 + (x - b.x - b.width/2)/k, midY(V) + (y - b.y - b.height/2)/k]; };
+const pos = i => { const b = box.getBoundingClientRect(), k = unit(V.w); return [b.x + b.width/2 + (G.c[i].x - V.x - V.w/2)*k, b.y + b.height/2 + (G.c[i].y - midY(V))*k]; };
 svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : .87, ...at(e.clientX, e.clientY)); }, { passive:false });
 const ptr = new Map(); let gap = 0, down = null;
 svg.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); ptr.set(e.pointerId, [e.clientX, e.clientY]); svg.setPointerCapture(e.pointerId); gap = 0; down = ptr.size === 1 ? [e.clientX, e.clientY] : null; });
@@ -117,7 +125,7 @@ svg.addEventListener('pointermove', e => { const o = ptr.get(e.pointerId); if (!
   else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (gap && d) zoom(gap/d, ...at((a[0]+b[0])/2, (a[1]+b[1])/2)); gap = d; } });
 svg.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) tap(e.clientX, e.clientY); down = null; });
 for (const t of ['pointerup','pointercancel']) svg.addEventListener(t, e => { ptr.delete(e.pointerId); gap = 0; });
-new ResizeObserver(() => setV(V)).observe(svg);
+new ResizeObserver(() => { setV(V); commit(); }).observe(box);
 
 /* ---------- العرض ---------- */
 $('#legend').innerHTML = HEAT.slice().reverse().map(h => `<span style="background:${h.c};color:${h.ink}">${h.e} ${h.t}</span>`).join('');
@@ -132,9 +140,10 @@ function choose(i){
 $('#sureY').onclick = () => { if (localMode() && sel >= 0) choose(sel); }; $('#sureX').onclick = () => choose(-1);
 function tap(x, y){
   if (!localMode() || S.phase !== 'play') return;
+  if (moving) commit();
   /* الدول الصغيرة (ذات النقطة) تُقبل بالضغط قريبًا منها، وإن تلاصقت نقاطها نقرّب الخريطة أولًا ليضغط المقدّم الصحيحة */
   const e = document.elementFromPoint(x, y), hit = e && e.matches('#map .c') ? +e.dataset.i : -1;
-  const near = ORDER.filter(i => G.c[i].s < 30).map(i => { const b = new DOMPoint(G.c[i].x, G.c[i].y).matrixTransform(svg.getScreenCTM()); return [Math.hypot(b.x - x, b.y - y), i]; }).sort((a, b) => a[0] - b[0]);
+  const near = ORDER.filter(i => G.c[i].s < 30).map(i => { const [bx, by] = pos(i); return [Math.hypot(bx - x, by - y), i]; }).sort((a, b) => a[0] - b[0]);
   if (near[0][0] < 14 && near[1][0] < 26 && V.w > 200){ const [cx, cy] = at(x, y), w = 120; choose(-1); return fly({ x:cx - w/2, y:cy - w*G.h/G.w/2, w }); }
   const i = hit >= 0 && G.c[hit].s < SMALL ? hit : near[0][0] < (hit >= 0 ? 7 : 14) && G.c[near[0][1]].s < SMALL ? near[0][1] : hit;
   choose(i >= 0 && !S.g.some(g => g.i === i) ? i : -1);

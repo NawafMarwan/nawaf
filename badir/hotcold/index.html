@@ -96,7 +96,10 @@ html[data-theme="dark"] .mapbox{--sea:#14182c;--land:#282d4a;--mine:#535b90;--ed
 .zm{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}.zm button{width:40px;height:40px;border-radius:12px;font-size:20px;font-weight:900;background:var(--modal);border:1px solid var(--line)}
 .cap{position:absolute;inset:auto 12px 12px;display:flex;justify-content:center;pointer-events:none}
 .cap b{padding:7px 24px;border-radius:16px;font-size:clamp(20px,4.2vh,38px);font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(10px);transition:opacity .15s,transform .15s}.cap b.on{opacity:1;transform:none}
-.list{flex:none;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px}
+.hist{flex:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:32px;max-height:76px;overflow:auto}.hist span{padding:3px 12px;border-radius:10px;font-weight:800;font-size:clamp(14px,2.1vh,18px);white-space:nowrap}
+.gbar{flex:none;display:flex;gap:8px;width:min(640px,100%);margin:0 auto}.gbar input{flex:1;min-width:0;padding:10px 16px;border-radius:16px;font-size:19px;font-weight:800;background:var(--glass);border:2px solid var(--line);outline:none}.gbar input:focus{border-color:var(--accent1)}.gbar .btn{padding-inline:28px;font-size:18px}
+.gmsg{flex:none;text-align:center;font-weight:800;font-size:15px;min-height:23px;margin-top:-4px}
+.pick{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;background:var(--overlay)}.pick>div{background:var(--modal);border:1px solid var(--line);border-radius:22px;padding:18px 22px;width:min(440px,100%);box-shadow:var(--shadow)}.pick .btn-main{margin-top:0;font-size:24px}.pick p{color:var(--muted);font-weight:700;font-size:14.5px;margin-top:8px}.pick h3{font-size:22px;font-weight:900}
 .co{padding:clamp(4px,.9vh,9px) 3px;border-radius:11px;font-weight:800;font-size:clamp(12.5px,1.85vh,17px);line-height:1.35;background:var(--glass);border:1px solid var(--line)}
 .co:disabled{opacity:.6}.co.g:disabled,.plist .co:disabled{opacity:1}
 @media (hover:hover){.co:not(:disabled):hover{background:var(--glass2)}}
@@ -174,7 +177,7 @@ kbd{font:700 11px Cairo,sans-serif;opacity:.65;margin-inline-start:4px}
   .stage{grid-column:1/-1;grid-row:2;padding:8px}
   .pl{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:6px 10px;text-align:right;align-items:center;border-radius:16px}.pl .ck{grid-row:1/3;grid-column:1;font-size:36px}.pl .nm{grid-column:2;font-size:15px}.pl .cl{grid-column:2;font-size:11.5px}.pl .bdg,.pl .wn{display:none}.pl .hs{grid-column:1/-1;justify-content:flex-start;gap:3px}.pl .hs i{width:11px;height:11px}
   .sq{justify-content:center;text-align:center}.legend{width:100%;justify-content:center;gap:3px}.legend span{font-size:10.5px;padding:2px 5px}
-  .list{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;max-height:25vh;overflow:auto;align-content:start}.co{font-size:12.5px;min-height:36px;padding:4px 2px}
+  .hist{max-height:64px;gap:4px}.hist span{font-size:12.5px;padding:2px 8px}.pick>div{padding:12px}.pick .btn-main{font-size:20px;padding:11px}.pick p{font-size:12.5px;margin-top:5px}
   .cap{inset:auto 6px 6px}.cap b{font-size:17px;padding:4px 14px;border-radius:12px}.zm{left:6px;top:6px;flex-direction:row}.zm button{width:36px;height:34px;font-size:17px}
   .ctrls{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding-inline-end:0}.ctrls>*{min-width:0!important;justify-content:center;font-size:14px!important;padding:9px 4px!important}
   .psec img{width:96px}
@@ -213,11 +216,14 @@ kbd{font:700 11px Cairo,sans-serif;opacity:.65;margin-inline-start:4px}
       <div class="sq"><span id="qT" aria-live="polite"></span><div class="legend" id="legend"></div></div>
       <div class="mapbox"><svg id="map" role="img" aria-label="خريطة العالم" preserveAspectRatio="xMidYMid meet"></svg>
         <div class="zm"><button id="zIn" aria-label="تقريب">+</button><button id="zOut" aria-label="إبعاد">−</button><button id="zAll" aria-label="الخريطة كاملة">🌍</button></div>
-        <div class="cap"><b id="cap"></b></div></div>
+        <div class="cap"><b id="cap"></b></div>
+        <div class="pick" id="pick"><div class="local-only"><button class="btn-main" id="bRnd">🎲 اختيار عشوائي</button><p>يختار الموقع دولة مخفية ولا يعرفها أحد</p><p>عندكم مقدّم؟ أظهروا رمز الغرفة واربطوا جواله ليختارها هو</p></div><div class="phone-only"><h3>📱 المقدّم يختار الدولة المخفية من جواله</h3></div></div></div>
     </div>
     <div class="pl" id="pl1"><span class="bdg">دورك</span><div class="nm"></div><div class="ck"></div><div class="cl"></div><div class="hs"></div><div class="wn"></div></div>
   </div>
-  <div class="list" id="list"></div>
+  <div class="hist" id="hist"></div>
+  <div class="gbar local-only"><input id="gIn" maxlength="40" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="اسم الدولة"><button class="btn primary" id="gGo">خمّن</button></div>
+  <div class="gmsg local-only" id="gMsg" role="status"></div>
   <div class="ctrls">
     <button class="btn local-only" id="bUndo">↩ تراجع</button>
     <button class="btn local-only" id="bShow">👁 كشف وإنهاء</button>
@@ -246,7 +252,7 @@ kbd{font:700 11px Cairo,sans-serif;opacity:.65;margin-inline-start:4px}
   <div class="mcard" id="endCard">
     <h2 id="endT"></h2><div class="win-name" id="endName"></div>
     <img id="endImg" alt=""><div class="info" id="endInfo"></div><div class="scoreline" id="endScore"></div>
-    <div class="mbtns"><span class="phone-only">📱 المقدّم يبدأ الجولة التالية من جواله</span><button class="btn primary local-only" id="again">دولة جديدة</button><button class="btn" id="toSetup">تغيير الإعدادات</button></div>
+    <div class="mbtns"><span class="phone-only">📱 المقدّم يبدأ الجولة التالية من جواله</span><button class="btn primary local-only" id="again">🎲 دولة جديدة</button><button class="btn" id="toSetup">تغيير الإعدادات</button></div>
   </div>
 </div>
 <div class="modal" id="joinModal">
@@ -272,6 +278,6 @@ kbd{font:700 11px Cairo,sans-serif;opacity:.65;margin-inline-start:4px}
 <script src="../duel/data.js?v=00c1c750"></script>
 <script src="geo.js?v=1b4d1bcd"></script>
 <script src="../assets/pray.js?v=6ba9b31e"></script>
-<script src="game.js?v=cd255710"></script>
+<script src="game.js?v=52b0e940"></script>
 </body>
 </html>

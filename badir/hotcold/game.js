@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TCOL = ['#2b6fe8','#d9364a'], G = window.HOTGEO;
 const LAND = (() => { const m = {}; for (const x of window.DUEL.find(c => c.id === 'maps').items) m[(x.f.match(/g\d\d/) || [])[0]] = x;
-  return G.c.map((g, i) => m[g.k] && { i, a:m[g.k].a, info:m[g.k].i, f:'../duel/' + m[g.k].f }); })();
+  return G.c.map((g, i) => m[g.k] && { i, a:m[g.k].a, alt:m[g.k].alt || [], info:m[g.k].i, f:'../duel/' + m[g.k].f }); })();
 const ORDER = LAND.filter(Boolean).slice().sort((a, b) => a.a.localeCompare(b.a, 'ar')).map(x => x.i);
 /* الحرارة حسب أقصر مسافة بين الحدود (كم) */
 const HEAT = [ { max:60, t:'تحترق', e:'🔥', c:'#dc1f30', ink:'#fff', s:'جارتها أو تكاد تلامسها' }, { max:800, t:'ساخنة', e:'🌶️', c:'#f97316', ink:'#2a1200', s:'قريبة جدًا' }, { max:2200, t:'دافئة', e:'☀️', c:'#fbbf24', ink:'#2a1a00', s:'اقتربتم' },
@@ -35,7 +35,7 @@ function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList
 function fitSetup(){ const sc = $('#setup'), c = $('#setupCard'); c.style.transform = `scale(${Math.min(1,(sc.clientWidth-32)/c.offsetWidth,(sc.clientHeight-32)/c.offsetHeight)})`; }
 { const ro = new ResizeObserver(fitSetup); ro.observe($('#setup')); ro.observe($('#setupCard')); }
 drawSetup();
-$('#startBtn').onclick = () => { show('game'); startRoom(); newGame(); };
+$('#startBtn').onclick = () => { show('game'); startRoom(); wait(); };
 
 /* ---------- اختيار الدولة: لا تتكرر حتى تمر أغلب الدول (محفوظ في الجهاز) ---------- */
 const SEEN = 'badir.hotcold.seen';
@@ -48,10 +48,13 @@ function pick(){
 }
 
 /* ---------- منطق اللعبة ---------- */
-function newGame(){
+/* قبل الجولة: المقدّم يختار الدولة من جواله، أو يختارها الموقع عشوائيًا إن لم يكن هناك مقدّم */
+function wait(){ Object.assign(S, { secret:-1, g:[], turn:S.first, phase:'idle', win:-1 }); S.step++; say(''); look(null); render(); }
+function newGame(c){
   $('#endModal').classList.remove('on'); stopConfetti(); capOff();
   if (S.players === 1) S.first = 0;
-  Object.assign(S, { secret:pick(), g:[], turn:S.first, phase:'play', win:-1 }); S.first = S.players === 2 ? 1 - S.first : 0; S.step++;
+  say(''); $('#gIn').value = '';
+  Object.assign(S, { secret:LAND[c] ? c : pick(), g:[], turn:S.first, phase:'play', win:-1 }); S.first = S.players === 2 ? 1 - S.first : 0; S.step++;
   look(null); render();
 }
 function guess(i){
@@ -117,8 +120,21 @@ new ResizeObserver(() => setV(V)).observe(svg);
 
 /* ---------- العرض ---------- */
 $('#legend').innerHTML = HEAT.slice().reverse().map(h => `<span style="background:${h.c};color:${h.ink}">${h.e} ${h.t}</span>`).join('');
-$('#list').innerHTML = ORDER.map(i => `<button class="co" data-i="${i}">${esc(LAND[i].a)}</button>`).join('');
-$('#list').addEventListener('click', e => { const b = e.target.closest('.co'); if (b && localMode()) guess(+b.dataset.i); });
+/* أسماء الدول لا تُعرض على الشاشة (تكشف الخيارات للاعبين): القائمة في جوال المقدّم فقط، وبدونه يكتب اللاعب اسم الدولة */
+const norm = t => t.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0621-\u064A ]/g,' ').trim().split(/\s+/).map(w => w.replace(/^ال(?=..)/,'')).join(' ').replace(/^(دوله|جمهوريه|مملكه|سلطنه) /,'');
+const NAMES = new Map(); for (const i of ORDER) for (const n of [LAND[i].a, ...LAND[i].alt]) NAMES.set(norm(n), i);
+const oneOff = (a, b) => { if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i+1) === b.slice(i+1) || a.slice(i) === b.slice(i+1) || a.slice(i+1) === b.slice(i); };
+const say = t => $('#gMsg').textContent = t || '';
+function typed(){
+  const el = $('#gIn'), t = norm(el.value); if (!localMode() || S.phase !== 'play' || !t) return;
+  const i = NAMES.get(t);
+  if (i === undefined){ const k = [...NAMES.keys()].find(n => oneOff(t, n));   // خطأ إملائي محتمل: نسأل ولا نحسبه تخمينًا
+    if (k){ el.value = LAND[NAMES.get(k)].a; say(`تقصد «${el.value}»؟ اضغط «خمّن» للتأكيد`); } else say('هذه ليست من دول اللعبة، ولم يُحسب التخمين'); return; }
+  if (S.g.some(x => x.i === i)) return say(`سبق تخمين ${LAND[i].a}`);
+  el.value = ''; say(''); guess(i);
+}
+$('#gGo').onclick = typed; $('#gIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); typed(); } }); $('#gIn').addEventListener('input', () => say(''));
+$('#bRnd').onclick = () => { if (localMode() && S.phase === 'idle'){ newGame(); if (matchMedia('(hover:hover)').matches) $('#gIn').focus(); } };
 const roundsTxt = i => S.tries ? `باقي ${Math.max(0, left(i))} من ${S.tries}` : used(i) ? cnt(used(i)) : 'لم يخمّن بعد';
 function render(){
   const done = S.phase === 'done', m = new Map(S.g.map(x => [x.i, x]));
@@ -127,18 +143,19 @@ function render(){
     p.querySelector('.nm').textContent = nm(i); p.querySelector('.bdg').textContent = done ? 'وصل!' : 'دورك'; p.querySelector('.ck').textContent = S.tries ? Math.max(0, left(i)) : used(i); p.querySelector('.cl').textContent = S.tries ? 'تخمينات باقية' : 'عدد التخمينات'; p.querySelector('.wn').textContent = S.wins[i] ? `🏆 ${S.wins[i]}` : '';
     p.querySelector('.hs').innerHTML = mine.map(x => `<i style="background:${heatOf(x.i).c}" title="${esc(LAND[x.i].a)}"></i>`).join(''); }
   svg.querySelectorAll('.c,.dot').forEach(e => { const i = +e.dataset.i, x = m.has(i) || (done && i === S.secret); e.style.fill = x ? heatOf(i).c : ''; e.classList.toggle('g', x); });
-  document.querySelectorAll('.co').forEach(b => { const i = +b.dataset.i, x = m.get(i), on = x || (done && i === S.secret), h = on && heatOf(i); b.style.background = h ? h.c : ''; b.style.color = h ? h.ink : ''; b.classList.toggle('g', !!on); b.disabled = !!on || done || !localMode(); b.textContent = (h ? h.e + ' ' : '') + LAND[i].a; });
-  const l = S.g.at(-1); $('#qT').textContent = done ? 'انتهت الجولة' : l ? `${LAND[l.i].a}: ${heatOf(l.i).t}، ${heatOf(l.i).s || ''}` : 'أي دولة نخفيها؟ ابدأ بأي تخمين';
-  $('#bUndo').disabled = !S.g.length && !done; $('#bShow').disabled = done; push();
+  $('#hist').innerHTML = S.g.map(x => { const h = heatOf(x.i); return `<span style="background:${h.c};color:${h.ink}">${h.e} ${esc(LAND[x.i].a)}</span>`; }).join('');
+  const idle = S.phase === 'idle', off = S.phase !== 'play'; $('#pick').hidden = !idle; $('#gIn').disabled = $('#gGo').disabled = off; $('#gIn').placeholder = S.players === 2 && !off ? `تخمين ${nm(S.turn)}` : 'اكتب اسم الدولة';
+  const l = S.g.at(-1); $('#qT').textContent = done ? 'انتهت الجولة' : idle ? 'بانتظار اختيار الدولة المخفية' : l ? `${LAND[l.i].a}: ${heatOf(l.i).t}، ${heatOf(l.i).s || ''}` : 'أي دولة نخفيها؟ ابدأ بأي تخمين';
+  $('#bUndo').disabled = !S.g.length && !done; $('#bShow').disabled = off; push();
 }
 const localMode = () => !document.body.classList.contains('phone');
-for (const [id, fn] of [['bUndo',undo],['again',newGame],['bShow',() => confirmBox('كشف الدولة؟', 'تنتهي الجولة بدون فائز.', reveal)]]) $('#'+id).onclick = e => { e.currentTarget.blur(); if (localMode()) fn(); };
+for (const [id, fn] of [['bUndo',undo],['again',() => newGame()],['bShow',() => confirmBox('كشف الدولة؟', 'تنتهي الجولة بدون فائز.', reveal)]]) $('#'+id).onclick = e => { e.currentTarget.blur(); if (localMode()) fn(); };
 $('#endBtn').onclick = () => confirmBox('الخروج من اللعبة؟', 'ترجع لاختيار المتسابقين وعدد الجولات.', exit);
 $('#toSetup').onclick = exit;
 function confirmBox(t, p, yes){ $('#cfT').textContent = t; $('#cfP').textContent = p; $('#confirmModal').classList.add('on'); $('#cfYes').onclick = () => { $('#confirmModal').classList.remove('on'); yes(); }; }
 $('#cfNo').onclick = () => $('#confirmModal').classList.remove('on');
 /* عند اتصال جوال المقدّم أو فصله تتغير صلاحية أزرار الشاشة */
-new MutationObserver(() => { if (S.phase !== 'idle') render(); }).observe(document.body, { attributes:true, attributeFilter:['class'] });
+new MutationObserver(() => { if ($('#game').classList.contains('on')) render(); }).observe(document.body, { attributes:true, attributeFilter:['class'] });
 
 /* صوت */
 let actx = null;
@@ -210,7 +227,7 @@ function onCmd(raw){
   /* step يمنع الضغطة المكررة أو المتأخرة */
   if (m.step === S.step){
     if (m.k === 'guess') guess(+m.i); else if (m.k === 'swap') swap(m.i === undefined || m.i === '' ? -1 : +m.i); else if (m.k === 'reveal') reveal(); else if (m.k === 'undo') undo();
-    else if (m.k === 'new' && S.phase !== 'play'){ show('game'); newGame(); }
+    else if (m.k === 'new' && S.phase !== 'play'){ show('game'); newGame(m.i === undefined || m.i === '' ? -1 : +m.i); }
   }
   R.last = ''; push();
 }
@@ -260,15 +277,16 @@ function pRender(){
   const s = P.st, btn = (k, t, c, off) => `<button class="btn ${c||''}" data-k="${k}" ${off ? 'disabled' : ''}>${t}</button>`, H = k => k < 0 ? HIT : HEAT[k];
   if (ask !== s.step) ask = -1;   // تأكيد الكشف يخص هذه اللحظة فقط
   const m = new Map(s.g), last = s.g.at(-1);
+  const sel = `<select class="btn" id="pSel" aria-label="اختر الدولة المخفية بنفسك"><option value="">📋 اختر الدولة بنفسك</option>${ORDER.map(i => `<option value="${i}">${esc(LAND[i].a)}</option>`).join('')}</select>`;
   let h = s.pray ? `<div class="pcard" style="text-align:center;font-weight:800">🕌 حان الآن وقت صلاة ${esc(s.pray)} — الرياض</div>` : '';
   h += `<div class="pvs ${s.players === 1 ? 'one' : ''}">${[0,1].slice(0, s.players).map(i => `<div class="pp ${(s.phase === 'done' ? s.win : s.turn) === i ? 'turn' : ''}" style="--tc:${TCOL[i]}"><span>${esc(s.names[i])}${s.wins[i] ? ' 🏆' + s.wins[i] : ''}</span><b>${s.left[i]}</b></div>`).join('')}</div>`;
-  if (s.phase === 'idle' || !LAND[s.secret]) h += `<div class="pcard pans"><b>جاهز للعب</b></div>${btn('new','▶ ابدأ','primary')}`;
+  if (s.phase === 'idle' || !LAND[s.secret]) h += `<div class="pcard pans"><b>حدّد الدولة المخفية</b></div>${btn('new','🎲 اختيار عشوائي','primary')}<div class="psub">${sel}</div>`;
   else {
     const x = LAND[s.secret], done = s.phase === 'done';
     h += `<div class="pcard psec"><img src="${esc(x.f)}" alt=""><div><small>${done ? (s.win >= 0 ? 'وصل إليها ' + esc(s.names[s.win]) : 'لم يصل أحد') : 'الدولة المخفية (تظهر لك فقط)'}</small><b>${esc(x.a)}</b>${last ? `<i>آخر تخمين: ${esc(LAND[last[0]].a)} ${H(last[1]).e} ${H(last[1]).t}</i>` : ''}</div></div>`;
-    if (done) h += btn('new','▶ جولة جديدة','primary') + btn('undo','↩ تراجع عن آخر تخمين');
+    if (done) h += btn('new','🎲 دولة جديدة عشوائية','primary') + `<div class="psub">${sel}</div>` + btn('undo','↩ تراجع عن آخر تخمين');
     else h += (s.g.length ? `<div class="psub two">${btn('undo','↩ تراجع')}${btn('reveal', ask === s.step ? 'اضغط ثانية للتأكيد' : '👁 كشف وإنهاء', ask === s.step ? 'no' : '')}</div>`
-        : `<div class="psub two">${btn('swap','🔄 دولة ثانية')}<select class="btn" id="pSel" aria-label="اختر الدولة المخفية بنفسك"><option value="">اختر الدولة بنفسك</option>${ORDER.map(i => `<option value="${i}">${esc(LAND[i].a)}</option>`).join('')}</select></div>`)
+        : `<div class="psub two">${btn('swap','🔄 دولة ثانية')}${sel}</div>`)
       + `<div style="font-weight:900">اضغط الدولة التي قالها ${esc(s.names[s.turn])}:</div><div class="plist">${ORDER.map(i => { const k = m.get(i), t = k !== undefined && H(k); return `<button class="co" data-k="guess" data-i="${i}" ${t ? `disabled style="background:${t.c};color:${t.ink}"` : ''}>${t ? t.e + ' ' : ''}${esc(LAND[i].a)}</button>`; }).join('')}</div>`;
   }
   if (h !== pHtml){ pHtml = h; const o = $('#pLive .plist'), y = o ? o.scrollTop : 0; $('#pLive').innerHTML = h; const n = $('#pLive .plist'); if (n) n.scrollTop = y; }
@@ -276,5 +294,5 @@ function pRender(){
 $('#pLive').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled || !P.st) return; const k = b.dataset.k;
   if (k === 'reveal' && ask !== P.st.step){ ask = P.st.step; pRender(); return; }
   if (navigator.vibrate) navigator.vibrate(20); pSend(k, { step:P.st.step, i:b.dataset.i }); });
-$('#pLive').addEventListener('change', e => { if (e.target.id === 'pSel' && e.target.value !== '' && P.st) pSend('swap', { step:P.st.step, i:e.target.value }); });
+$('#pLive').addEventListener('change', e => { if (e.target.id === 'pSel' && e.target.value !== '' && P.st) pSend(P.st.phase === 'play' ? 'swap' : 'new', { step:P.st.step, i:e.target.value }); });
 })();

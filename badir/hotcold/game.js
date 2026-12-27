@@ -6,7 +6,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TCOL = ['#2b6fe8','#d9364a'], G = window.HOTGEO;
 const LAND = (() => { const m = {}; for (const x of window.DUEL.find(c => c.id === 'maps').items) m[(x.f.match(/g\d\d/) || [])[0]] = x;
-  return G.c.map((g, i) => m[g.k] && { i, a:m[g.k].a, alt:m[g.k].alt || [], info:m[g.k].i, f:'../duel/' + m[g.k].f }); })();
+  return G.c.map((g, i) => m[g.k] && { i, a:m[g.k].a, info:m[g.k].i, f:'../duel/' + m[g.k].f }); })();
 const ORDER = LAND.filter(Boolean).slice().sort((a, b) => a.a.localeCompare(b.a, 'ar')).map(x => x.i);
 /* الحرارة حسب أقصر مسافة بين الحدود (كم) */
 const HEAT = [ { max:60, t:'تحترق', e:'🔥', c:'#dc1f30', ink:'#fff', s:'جارتها أو تكاد تلامسها' }, { max:800, t:'ساخنة', e:'🌶️', c:'#f97316', ink:'#2a1200', s:'قريبة جدًا' }, { max:2200, t:'دافئة', e:'☀️', c:'#fbbf24', ink:'#2a1a00', s:'اقتربتم' },
@@ -49,11 +49,10 @@ function pick(){
 
 /* ---------- منطق اللعبة ---------- */
 /* قبل الجولة: المقدّم يختار الدولة من جواله، أو يختارها الموقع عشوائيًا إن لم يكن هناك مقدّم */
-function wait(){ Object.assign(S, { secret:-1, g:[], turn:S.first, phase:'idle', win:-1 }); S.step++; say(''); look(null); render(); }
+function wait(){ Object.assign(S, { secret:-1, g:[], turn:S.first, phase:'idle', win:-1 }); S.step++; look(null); render(); }
 function newGame(c){
   $('#endModal').classList.remove('on'); stopConfetti(); capOff();
   if (S.players === 1) S.first = 0;
-  say(''); $('#gIn').value = '';
   Object.assign(S, { secret:LAND[c] ? c : pick(), g:[], turn:S.first, phase:'play', win:-1 }); S.first = S.players === 2 ? 1 - S.first : 0; S.step++;
   look(null); render();
 }
@@ -91,8 +90,8 @@ function cap(t, h, ms){ const c = $('#cap'); clearTimeout(capT); c.textContent =
 function capOff(){ clearTimeout(capT); $('#cap').className = ''; }
 
 /* ---------- الخريطة ---------- */
-const svg = $('#map'), V = { x:0, y:0, w:G.w, h:G.h }; let raf = 0;
-svg.innerHTML = `<path class="land" d="${G.land}"/>` + ORDER.map(i => `<path class="c" data-i="${i}" d="${G.c[i].d}"/>`).join('') + ORDER.filter(i => G.c[i].s < 14).map(i => `<circle class="dot" data-i="${i}" cx="${G.c[i].x}" cy="${G.c[i].y}"/>`).join('') + '<text id="lab"></text>';
+const SMALL = 18, svg = $('#map'), V = { x:0, y:0, w:G.w, h:G.h }; let raf = 0;
+svg.innerHTML = `<path class="land" d="${G.land}"/>` + ORDER.map(i => `<path class="c" data-i="${i}" d="${G.c[i].d}"/>`).join('') + ORDER.filter(i => G.c[i].s < SMALL).map(i => `<circle class="dot" data-i="${i}" cx="${G.c[i].x}" cy="${G.c[i].y}"/>`).join('') + '<text id="lab"></text>';
 const lab = svg.querySelector('#lab');
 function setV(v){
   const w = Math.min(G.w, Math.max(110, v.w)), h = w*G.h/G.w; V.w = w; V.h = h; V.x = Math.min(G.w - w, Math.max(0, v.x)); V.y = Math.min(G.h - h, Math.max(0, v.y));
@@ -110,31 +109,37 @@ const zoom = (f, cx = V.x + V.w/2, cy = V.y + V.h/2) => { cancelAnimationFrame(r
 $('#zIn').onclick = () => zoom(.7); $('#zOut').onclick = () => zoom(1.43); $('#zAll').onclick = () => fly({ x:0, y:0, w:G.w });
 const at = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse()); return [p.x, p.y]; };
 svg.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.15 : .87, ...at(e.clientX, e.clientY)); }, { passive:false });
-const ptr = new Map(); let gap = 0;
-svg.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); ptr.set(e.pointerId, [e.clientX, e.clientY]); svg.setPointerCapture(e.pointerId); gap = 0; });
+const ptr = new Map(); let gap = 0, down = null;
+svg.addEventListener('pointerdown', e => { cancelAnimationFrame(raf); ptr.set(e.pointerId, [e.clientX, e.clientY]); svg.setPointerCapture(e.pointerId); gap = 0; down = ptr.size === 1 ? [e.clientX, e.clientY] : null; });
 svg.addEventListener('pointermove', e => { const o = ptr.get(e.pointerId); if (!o) return; const [ax, ay] = at(...o), [bx, by] = at(e.clientX, e.clientY); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+  if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8){ ptr.set(e.pointerId, o); return; }
   if (ptr.size === 1) setV({ x:V.x + ax - bx, y:V.y + ay - by, w:V.w });
   else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]); if (gap && d) zoom(gap/d, ...at((a[0]+b[0])/2, (a[1]+b[1])/2)); gap = d; } });
+svg.addEventListener('pointerup', e => { if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 8) tap(e.clientX, e.clientY); down = null; });
 for (const t of ['pointerup','pointercancel']) svg.addEventListener(t, e => { ptr.delete(e.pointerId); gap = 0; });
 new ResizeObserver(() => setV(V)).observe(svg);
 
 /* ---------- العرض ---------- */
 $('#legend').innerHTML = HEAT.slice().reverse().map(h => `<span style="background:${h.c};color:${h.ink}">${h.e} ${h.t}</span>`).join('');
-/* أسماء الدول لا تُعرض على الشاشة (تكشف الخيارات للاعبين): القائمة في جوال المقدّم فقط، وبدونه يكتب اللاعب اسم الدولة */
-const norm = t => t.replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\u0621-\u064A ]/g,' ').trim().split(/\s+/).map(w => w.replace(/^ال(?=..)/,'')).join(' ').replace(/^(دوله|جمهوريه|مملكه|سلطنه) /,'');
-const NAMES = new Map(); for (const i of ORDER) for (const n of [LAND[i].a, ...LAND[i].alt]) NAMES.set(norm(n), i);
-const oneOff = (a, b) => { if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i+1) === b.slice(i+1) || a.slice(i) === b.slice(i+1) || a.slice(i+1) === b.slice(i); };
-const say = t => $('#gMsg').textContent = t || '';
-function typed(){
-  const el = $('#gIn'), t = norm(el.value); if (!localMode() || S.phase !== 'play' || !t) return;
-  const i = NAMES.get(t);
-  if (i === undefined){ const k = [...NAMES.keys()].find(n => oneOff(t, n));   // خطأ إملائي محتمل: نسأل ولا نحسبه تخمينًا
-    if (k){ el.value = LAND[NAMES.get(k)].a; say(`تقصد «${el.value}»؟ اضغط «خمّن» للتأكيد`); } else say('هذه ليست من دول اللعبة، ولم يُحسب التخمين'); return; }
-  if (S.g.some(x => x.i === i)) return say(`سبق تخمين ${LAND[i].a}`);
-  el.value = ''; say(''); guess(i);
+/* أسماء الدول لا تُعرض على الشاشة (تكشف الخيارات للاعبين): القائمة في جوال المقدّم فقط.
+   بدون جوال يكون هذا الجهاز جهاز التقديم: يضغط المقدّم الدولة على الخريطة ثم يؤكدها، فلا تُحسب الضغطة الخاطئة */
+let sel = -1;
+function choose(i){
+  if (i >= 0 && i === sel){ sel = -1; choose(-1); return guess(i); }
+  sel = i; svg.querySelectorAll('.sel').forEach(e => e.classList.remove('sel')); $('#sure').hidden = i < 0; if (i < 0) return;
+  capOff(); $('#sureN').textContent = LAND[i].a; svg.querySelectorAll(`[data-i="${i}"]`).forEach(e => e.classList.add('sel'));
 }
-$('#gGo').onclick = typed; $('#gIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); typed(); } }); $('#gIn').addEventListener('input', () => say(''));
-$('#bRnd').onclick = () => { if (localMode() && S.phase === 'idle'){ newGame(); if (matchMedia('(hover:hover)').matches) $('#gIn').focus(); } };
+$('#sureY').onclick = () => { if (localMode() && sel >= 0) choose(sel); }; $('#sureX').onclick = () => choose(-1);
+function tap(x, y){
+  if (!localMode() || S.phase !== 'play') return;
+  /* الدول الصغيرة (ذات النقطة) تُقبل بالضغط قريبًا منها، وإن تلاصقت نقاطها نقرّب الخريطة أولًا ليضغط المقدّم الصحيحة */
+  const e = document.elementFromPoint(x, y), hit = e && e.matches('#map .c') ? +e.dataset.i : -1;
+  const near = ORDER.filter(i => G.c[i].s < 30).map(i => { const b = new DOMPoint(G.c[i].x, G.c[i].y).matrixTransform(svg.getScreenCTM()); return [Math.hypot(b.x - x, b.y - y), i]; }).sort((a, b) => a[0] - b[0]);
+  if (near[0][0] < 14 && near[1][0] < 26 && V.w > 200){ const [cx, cy] = at(x, y), w = 120; choose(-1); return fly({ x:cx - w/2, y:cy - w*G.h/G.w/2, w }); }
+  const i = hit >= 0 && G.c[hit].s < SMALL ? hit : near[0][0] < (hit >= 0 ? 7 : 14) && G.c[near[0][1]].s < SMALL ? near[0][1] : hit;
+  choose(i >= 0 && !S.g.some(g => g.i === i) ? i : -1);
+}
+$('#bRnd').onclick = () => { if (localMode() && S.phase === 'idle'){ newGame(); } };
 const roundsTxt = i => S.tries ? `باقي ${Math.max(0, left(i))} من ${S.tries}` : used(i) ? cnt(used(i)) : 'لم يخمّن بعد';
 function render(){
   const done = S.phase === 'done', m = new Map(S.g.map(x => [x.i, x]));
@@ -144,7 +149,8 @@ function render(){
     p.querySelector('.hs').innerHTML = mine.map(x => `<i style="background:${heatOf(x.i).c}" title="${esc(LAND[x.i].a)}"></i>`).join(''); }
   svg.querySelectorAll('.c,.dot').forEach(e => { const i = +e.dataset.i, x = m.has(i) || (done && i === S.secret); e.style.fill = x ? heatOf(i).c : ''; e.classList.toggle('g', x); });
   $('#hist').innerHTML = S.g.map(x => { const h = heatOf(x.i); return `<span style="background:${h.c};color:${h.ink}">${h.e} ${esc(LAND[x.i].a)}</span>`; }).join('');
-  const idle = S.phase === 'idle', off = S.phase !== 'play'; $('#pick').hidden = !idle; $('#gIn').disabled = $('#gGo').disabled = off; $('#gIn').placeholder = S.players === 2 && !off ? `تخمين ${nm(S.turn)}` : 'اكتب اسم الدولة';
+  const idle = S.phase === 'idle', off = S.phase !== 'play'; $('#pick').hidden = !idle;
+  choose(-1); $('#gMsg').textContent = off ? '' : `اضغط على الخريطة الدولة التي قالها ${nm(S.turn)}`;
   const l = S.g.at(-1); $('#qT').textContent = done ? 'انتهت الجولة' : idle ? 'بانتظار اختيار الدولة المخفية' : l ? `${LAND[l.i].a}: ${heatOf(l.i).t}، ${heatOf(l.i).s || ''}` : 'أي دولة نخفيها؟ ابدأ بأي تخمين';
   $('#bUndo').disabled = !S.g.length && !done; $('#bShow').disabled = off; push();
 }

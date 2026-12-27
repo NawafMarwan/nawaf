@@ -109,6 +109,7 @@ function render(){
   $('#qT').textContent = cat().ask; $('#qC').textContent = `${cat().icon} ${cat().name}`;
   $('#bPause').textContent = S.paused ? '▶ متابعة' : '⏸ إيقاف';
   if (S.phase === 'play' || S.phase === 'skip'){ $('#big').hidden = !S.paused; if (S.paused) $('#big').innerHTML = '⏸<small>متوقفة مؤقتًا</small>'; }
+  else if (S.phase === 'ready' && S.paused){ $('#big').hidden = false; $('#big').innerHTML = '⏸<small>متوقفة مؤقتًا</small>'; }
   drawClk(); push();
 }
 function exit(){ run++; S.phase = 'idle'; S.wins = [0,0]; S.first = 0; stopConfetti(); $('#endModal').classList.remove('on'); show('setup'); push(); }
@@ -195,7 +196,7 @@ function onCmd(raw){
   R.seen = Date.now(); if (m.k === 'ping' || document.querySelector('#confirmModal.on')) return;
   /* step يمنع الضغطة المكررة أو المتأخرة من الانطباق على صورة أخرى */
   if ((m.k === 'ok' || m.k === 'skip') && m.step === S.step) m.k === 'ok' ? correct() : skip();
-  else if (m.k === 'undo') undo(); else if (m.k === 'pause') pause();
+  else if (m.k === 'undo') undo(); else if (m.k === 'pause') pause(!!m.on);   // المطلوب صريح (إيقاف أو متابعة) فلا تنعكس الضغطة المكررة
   else if (m.k === 'new' && (S.phase === 'done' || S.phase === 'idle')){ if (CATS.some(c => c.id === m.cat)) S.cat = m.cat; drawCats(); show('game'); newDuel(); }
   R.last = ''; push();
 }
@@ -245,12 +246,13 @@ function pRender(){
   const s = P.st, live = s.phase === 'play' || s.phase === 'skip';
   if (s.nf) load(s.nf);
   const btn = (k, t, c, off, d) => `<button class="btn ${c||''}" data-k="${k}" ${d||''} ${off ? 'disabled' : ''}>${t}</button>`;
+  const pz = btn('pause', s.paused ? '▶ متابعة المسابقة' : '⏸ إيقاف المسابقة', 'pz ' + (s.paused ? 'go' : ''), false, `data-on="${s.paused ? '' : 1}"`);
   const pray = s.pray ? `<div class="pcard" style="text-align:center;font-weight:800">🕌 حان الآن وقت صلاة ${esc(s.pray)} — الرياض</div>` : '';
   let h = pray + `<div class="pvs">${[0,1].map(i => `<div class="pp ${i === s.turn && s.phase !== 'done' || s.win === i ? 'turn' : ''}" style="--tc:${TCOL[i]}"><span>${esc(s.names[i])}${s.wins[i] ? ' 🏆' + s.wins[i] : ''}</span><b>${s.clk[i]}</b></div>`).join('')}</div>`;
-  if (live) h += `<div class="pcard pans"><small>${s.phase === 'skip' ? 'تخطّي — الصورة التالية بعد لحظات' : s.paused ? 'متوقفة مؤقتًا' : 'الإجابة (تظهر لك فقط)'}</small><b>${esc(s.a)}</b>${s.alt.length ? `<i>ويُقبل أيضًا: ${s.alt.map(esc).join('، ')}</i><br>` : ''}<img src="${esc(s.f)}" alt=""></div>
+  if (live) h += `${pz}<div class="pcard pans"><small>${s.phase === 'skip' ? 'تخطّي — الصورة التالية بعد لحظات' : s.paused ? 'متوقفة مؤقتًا' : 'الإجابة (تظهر لك فقط)'}</small><b>${esc(s.a)}</b>${s.alt.length ? `<i>ويُقبل أيضًا: ${s.alt.map(esc).join('، ')}</i><br>` : ''}<img src="${esc(s.f)}" alt=""></div>
     <div class="pbig">${btn('ok','✓ صحيحة','ok', s.phase !== 'play' || s.paused)}${btn('skip','تخطّي','no', s.phase !== 'play' || s.paused)}</div>
-    <div class="psub" style="grid-template-columns:1fr 1fr">${btn('undo','↩ تراجع','',!s.undo)}${btn('pause', s.paused ? '▶ متابعة' : '⏸ إيقاف')}</div>`;
-  else if (s.phase === 'ready') h += `<div class="pcard pans"><small>استعدّوا، يبدأ ${esc(s.names[s.turn])}</small><b>${s.cnt || 'نجهّز الصور…'}</b></div>`;
+    ${btn('undo','↩ تراجع','',!s.undo)}`;
+  else if (s.phase === 'ready') h += `<div class="pcard pans"><small>استعدّوا، يبدأ ${esc(s.names[s.turn])}</small><b>${s.paused ? 'متوقفة مؤقتًا' : s.cnt || 'نجهّز الصور…'}</b></div>${pz}`;
   else h += `<div class="pcard pans">${s.phase === 'done' ? `<small>انتهى الوقت، والفائز</small><b style="color:${TCOL[s.win]}">${esc(s.names[s.win])}</b><i>آخر صورة: ${esc(s.a)}</i>` : '<b>جاهز للمواجهة</b>'}</div>
     ${s.phase === 'done' ? btn('undo','↩ تراجع عن النهاية (إرجاع 3 ثوانٍ)') : ''}
     <div style="font-weight:900">ابدأ مواجهة جديدة:</div><div class="pcats">${CATS.map(c => btn('new', c.icon + ' ' + c.name, c.id === s.cat ? 'primary' : '', false, `data-cat="${c.id}"`)).join('')}</div>`;
@@ -258,5 +260,5 @@ function pRender(){
 }
 $('#pLive').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled || !P.st) return; const k = b.dataset.k;
   if (k === 'ok' || k === 'skip'){ b.disabled = true; if (navigator.vibrate) navigator.vibrate(25); }
-  pSend(k, { step:P.st.step, cat:b.dataset.cat }); });
+  pSend(k, { step:P.st.step, cat:b.dataset.cat, on:!!b.dataset.on }); });
 })();

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://0.peerjs.com wss://0.peerjs.com; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حار بارد — فريق بادر</title>
+<link rel="icon" href="../assets/logos/hotcold.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/theme.css?v=5f4028df">
+<script src="../assets/auth.js?v=4986bf1f"></script>
+<script src="../assets/theme.js?v=5ec0ba78"></script>
+<script src="../assets/games.js?v=6305ada0"></script>
+<style>
+:root{ --panel:var(--glass); --panel-b:var(--line); --l1:#3fb6a8; --l1d:#2a9184; --l3:#7a6ff0; --l3d:#5a4fd6; --l5:#f0a33a; --l5d:#d4851c; --l10:#e5486a; --l10d:#c42f50; }
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+/* وضعان: بدون جوال = التحكم من الشاشة نفسها · مع جوال المقدّم = الشاشة للعرض فقط */
+body.phone .local-only{display:none!important}
+body:not(.phone) .phone-only{display:none!important}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:'Cairo',system-ui,sans-serif;background:radial-gradient(120% 120% at 50% 0%,var(--bg2) 0%,var(--bg) 60%);background-color:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.35;cursor:not-allowed}
+#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bub{position:absolute;border-radius:50%;opacity:var(--bub-op);animation:drift var(--d) ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(var(--x),var(--y)) scale(1.1)}}
+.screen{position:fixed;inset:0;z-index:1;display:none}
+.screen.on{display:flex}
+.logo{font-weight:900;line-height:1.5;padding:.12em .1em .18em;margin:-.22em 0 -.28em;background:var(--logo-grad);background-size:200% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite;filter:var(--logo-shadow)}
+@keyframes shine{to{background-position:-200% 0}}
+.home-link{position:fixed;top:12px;right:14px;z-index:6;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;font-weight:800;font-size:14px;background:var(--glass);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+
+
+/* ===== الإعداد ===== */
+#setup{align-items:center;justify-content:center;padding:16px}
+.card{width:min(760px,100%);text-align:center;background:var(--card-grad);border:1px solid var(--line);border-radius:28px;padding:24px 26px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform-origin:center}
+.card .logo{font-size:72px}
+.tag{color:var(--muted);font-weight:700;font-size:16px;margin-bottom:14px}
+.sec{margin-top:14px;text-align:right}
+.sec>b{display:flex;align-items:center;justify-content:space-between;font-size:15px;color:var(--muted);margin-bottom:8px}
+.teams{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.team-in{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:var(--glass);border:1px solid var(--line)}
+.team-in i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--tc)}
+.team-in input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:16px;font-weight:800;padding:4px 0}
+.cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-start}
+.cat{padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;background:var(--glass);border:1px solid var(--line);color:var(--muted)}
+.cat.sel{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--accent-ink);border-color:transparent}
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px}
+.seg button{padding:6px 14px;border-radius:10px;font-weight:800;font-size:14px;color:var(--muted)}
+.seg button.sel{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--accent-ink)}
+.btn-main{margin-top:18px;width:100%;padding:13px;border-radius:18px;font-size:21px;font-weight:900;color:var(--accent-ink);background:linear-gradient(135deg,var(--accent1),var(--accent2));box-shadow:var(--shadow)}
+.btn-alt{margin-top:10px;width:100%;padding:11px;border-radius:16px;font-size:16px;font-weight:800;background:var(--glass);border:1px solid var(--line)}
+
+
+.teams{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+.seg button{white-space:nowrap}
+body:has(#presenter.on) .theme-btn{display:none}
+.vs{font-weight:900;color:var(--muted);padding:0 4px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cgrid .cat{border-radius:16px;padding:10px 8px;display:flex;align-items:center;gap:8px;text-align:right;font-size:14.5px;line-height:1.35}
+.cgrid .cat em{font-style:normal;font-size:24px;line-height:1}
+.credit{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
+
+/* ===== اللعب ===== */
+.teams.one{grid-template-columns:minmax(0,1fr)}
+.note{text-align:center;color:var(--muted);font-weight:700;font-size:14px;margin-top:8px}
+#game{flex-direction:column;padding:10px 14px;gap:9px}
+.top{display:flex;align-items:center;justify-content:center;min-height:44px;flex:none}
+.top .logo{font-size:clamp(24px,4.4vh,40px)}
+.arena{flex:1;min-height:0;display:grid;grid-template-columns:minmax(130px,13vw) minmax(0,1fr) minmax(130px,13vw);gap:12px}
+.solo .arena{grid-template-columns:minmax(130px,13vw) minmax(0,1fr)}.solo #pl1{display:none}
+.pl{border-radius:22px;border:1px solid var(--line);background:var(--card-grad);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:12px 8px;text-align:center;opacity:.6;min-width:0;transition:opacity .25s,box-shadow .25s}
+.pl.turn{opacity:1;box-shadow:0 0 0 3px var(--tc),0 14px 40px -14px var(--tc)}
+.pl .nm{font-weight:900;font-size:clamp(16px,2.7vh,25px);line-height:1.35;overflow-wrap:anywhere}
+.pl .ck{font-weight:900;font-size:clamp(44px,10vh,92px);line-height:1.1;color:var(--tc)}
+html[data-theme="dark"] .pl .ck{filter:brightness(1.35)}
+.pl .cl{font-size:13px;font-weight:700;color:var(--muted)}.pl .wn{font-weight:800;font-size:15px;min-height:22px}
+.pl .bdg{font-size:13px;font-weight:900;padding:2px 14px;border-radius:999px;background:var(--tc);color:#fff;visibility:hidden}.pl.turn .bdg{visibility:visible}
+.pl .hs{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;min-height:14px}.pl .hs i{width:14px;height:14px;border-radius:4px}
+.stage{position:relative;min-width:0;min-height:0;border-radius:22px;border:1px solid var(--line);background:var(--card-grad);box-shadow:var(--shadow);display:flex;flex-direction:column;padding:10px;gap:8px}
+.sq{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;font-weight:900;font-size:clamp(15px,2.4vh,21px);flex:none;flex-wrap:wrap}
+.legend{display:flex;gap:4px}.legend span{font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.mapbox{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:var(--sea);--sea:#dfe6f7;--land:#cbd2ea;--mine:#a5acd6;--edge:#f6f8ff}
+html[data-theme="dark"] .mapbox{--sea:#14182c;--land:#282d4a;--mine:#535b90;--edge:#14182c}
+#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#map path,#map circle{stroke:var(--edge);stroke-width:.8;vector-effect:non-scaling-stroke}
+#map .land{fill:var(--land)}#map .c,#map .dot{fill:var(--mine);transition:fill .35s}
+#lab{font-family:'Cairo',sans-serif;font-weight:900;text-anchor:middle;fill:var(--ink);stroke:var(--sea);paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.zm{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}.zm button{width:40px;height:40px;border-radius:12px;font-size:20px;font-weight:900;background:var(--modal);border:1px solid var(--line)}
+.cap{position:absolute;inset:auto 12px 12px;display:flex;justify-content:center;pointer-events:none}
+.cap b{padding:7px 24px;border-radius:16px;font-size:clamp(20px,4.2vh,38px);font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(10px);transition:opacity .15s,transform .15s}.cap b.on{opacity:1;transform:none}
+.list{flex:none;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:5px}
+.co{padding:clamp(4px,.9vh,9px) 3px;border-radius:11px;font-weight:800;font-size:clamp(12.5px,1.85vh,17px);line-height:1.35;background:var(--glass);border:1px solid var(--line)}
+.co:disabled{opacity:.6}.co.g:disabled,.plist .co:disabled{opacity:1}
+@media (hover:hover){.co:not(:disabled):hover{background:var(--glass2)}}
+.ctrls{flex:none;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.room-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;font-weight:800;font-size:clamp(13px,1.9vh,15px);background:var(--glass);border:1px solid var(--line);white-space:nowrap}
+.room-chip b{letter-spacing:.18em;direction:ltr;font-size:1.3em}
+.room-chip b:empty{display:none}
+.room-chip .dot{width:9px;height:9px;border-radius:50%;background:#8b8aa3}
+.room-chip.on .dot{background:#22c55e;box-shadow:0 0 10px #22c55e}
+.room-chip.err .dot{background:#f59e0b}
+
+
+.ctrls .btn{font-size:clamp(15px,2.3vh,19px);min-width:120px}
+kbd{font:700 11px Cairo,sans-serif;opacity:.65;margin-inline-start:4px}
+@media (hover:none){kbd{display:none}}
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;background:var(--overlay);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal.on{display:flex;animation:fade .25s ease}
+@keyframes fade{from{opacity:0}}
+.mcard{position:relative;width:min(860px,100%);text-align:center;padding:clamp(16px,3vh,28px);border-radius:28px;background:var(--modal);border:1px solid var(--line);box-shadow:var(--shadow);animation:rise .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes rise{from{transform:translateY(20px) scale(.95);opacity:0}}
+
+.mbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.btn{padding:11px 18px;border-radius:16px;font-size:16px;font-weight:800;background:var(--glass);border:1px solid var(--line)}
+.btn.primary{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:var(--accent-ink);border:0}
+.btn.ok{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:0}
+.btn.no{background:linear-gradient(180deg,#f0616d,#e5484d);color:#fff;border:0}
+.win-name{font-size:clamp(34px,7vh,54px);font-weight:900;color:var(--wc)}
+.join-dev{margin-top:10px;font-size:18px;font-weight:900;direction:ltr}
+.join-tag{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:10px;background:var(--glass2);font-weight:900;letter-spacing:.2em;direction:ltr;font-size:22px}
+.mcard h2{font-size:22px;font-weight:800;color:var(--muted)}
+.mcard p{color:var(--muted);font-weight:600;margin-top:6px}
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+
+
+#endCard{width:min(640px,100%)}
+#endImg{display:block;width:min(420px,100%);height:auto;margin:8px auto;border-radius:16px;background:#fff}
+.info{font-size:17px;font-weight:700;line-height:1.7}
+.scoreline{font-weight:800;color:var(--muted);margin-top:2px}
+/* ===== المقدّم ===== */
+#presenter{flex-direction:column;align-items:center;padding:12px}
+.pwr{width:min(560px,100%);height:100%;display:flex;flex-direction:column;gap:8px;min-height:0}
+.ptop{display:flex;align-items:center;gap:10px}
+.ptop .logo{font-size:26px}
+.ptop .room-chip{margin-inline-start:auto}
+.pcard{background:var(--card-grad);border:1px solid var(--line);border-radius:18px;padding:12px}
+.pjoin{margin:auto 0;text-align:center}
+.pjoin h2{font-size:22px;font-weight:900}
+.pjoin p{color:var(--muted);font-size:14px;font-weight:600}
+.pcode{width:100%;margin:14px 0 8px;padding:12px;border-radius:16px;text-align:center;direction:ltr;font-size:34px;font-weight:900;letter-spacing:.35em;text-transform:uppercase;background:var(--glass);border:1px solid var(--line);outline:none}
+.pmsg{min-height:22px;font-weight:700;font-size:14px;color:var(--accent1)}
+.plive{display:none;flex-direction:column;gap:8px;flex:1;min-height:0;overflow:auto}
+.plive.on{display:flex}
+
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pp{border-radius:16px;padding:6px 10px;border:1px solid var(--line);background:var(--glass);text-align:center;opacity:.5}
+.pp.turn{opacity:1;background:var(--tc);color:#fff}
+.pp b{display:block;font-size:30px;font-weight:900;line-height:1.2;direction:ltr;font-variant-numeric:tabular-nums}.pp span{font-weight:800;font-size:15px}
+.pans{text-align:center}.pans small{color:var(--muted);font-weight:700;display:block}.pans b{font-size:27px;font-weight:900;line-height:1.4;display:block}.pans i{font-style:normal;font-weight:700;font-size:14px;color:var(--muted)}
+.pvs.one{grid-template-columns:1fr}.pp b{font-size:17px!important}
+.psec{display:flex;gap:12px;align-items:center}.psec img{width:120px;border-radius:10px;background:#fff;flex:none}.psec small,.psec i{display:block;font-style:normal;color:var(--muted);font-weight:700;font-size:13.5px}.psec b{font-size:25px;font-weight:900;line-height:1.4}
+.psub.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.psub .btn{font-size:15px;padding:11px 6px;min-width:0;width:100%;color:inherit}.psub .btn.no{color:#fff}
+.psub select option{color:#1f2140;background:#fff}
+.plive>.btn.primary{font-size:20px;padding:16px}
+.plist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;overflow:auto;flex:1;min-height:170px;align-content:start;grid-auto-rows:max-content}.plist .co{padding:10px 3px;font-size:15px;min-height:46px;touch-action:manipulation}
+
+@media (max-width:760px){
+  .home-link span{display:none}
+  .card .logo{font-size:48px}.cgrid{grid-template-columns:1fr 1fr}
+  .top{padding-inline:56px calc(24px + var(--bp-w, 0px));min-height:42px}.top .logo{font-size:22px;white-space:nowrap}
+  .teams{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.seg button{padding:6px 9px;font-size:13px}.sec>b{gap:8px}
+  #presenter{padding-top:62px}
+  #game{padding:8px 10px;gap:7px}
+  body:has(#game.on) .theme-btn{display:none}
+  .arena,.solo .arena{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);gap:8px}.solo #pl0{grid-column:1/-1}
+  .stage{grid-column:1/-1;grid-row:2;padding:8px}
+  .pl{display:grid;grid-template-columns:auto 1fr;gap:0 8px;padding:6px 10px;text-align:right;align-items:center;border-radius:16px}.pl .ck{grid-row:1/3;grid-column:1;font-size:36px}.pl .nm{grid-column:2;font-size:15px}.pl .cl{grid-column:2;font-size:11.5px}.pl .bdg,.pl .wn{display:none}.pl .hs{grid-column:1/-1;justify-content:flex-start;gap:3px}.pl .hs i{width:11px;height:11px}
+  .sq{justify-content:center;text-align:center}.legend{width:100%;justify-content:center;gap:3px}.legend span{font-size:10.5px;padding:2px 5px}
+  .list{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;max-height:25vh;overflow:auto;align-content:start}.co{font-size:12.5px;min-height:36px;padding:4px 2px}
+  .cap{inset:auto 6px 6px}.cap b{font-size:17px;padding:4px 14px;border-radius:12px}.zm{left:6px;top:6px;flex-direction:row}.zm button{width:36px;height:34px;font-size:17px}
+  .ctrls{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;padding-inline-end:0}.ctrls>*{min-width:0!important;justify-content:center;font-size:14px!important;padding:9px 4px!important}
+  .psec img{width:96px}
+}
+</style>
+</head>
+<body>
+<div id="bg">
+  <div class="bub" style="left:-10vmax;top:-8vmax;width:46vmax;height:46vmax;background:radial-gradient(circle at 35% 35%,#7c6cf2,transparent 68%);--d:19s;--x:6vmax;--y:4vmax"></div>
+  <div class="bub" style="right:-8vmax;top:-4vmax;width:38vmax;height:38vmax;background:radial-gradient(circle at 35% 35%,#3fb6a8,transparent 68%);--d:23s;--x:-5vmax;--y:6vmax"></div>
+  <div class="bub" style="right:-12vmax;bottom:-14vmax;width:52vmax;height:52vmax;background:radial-gradient(circle at 35% 35%,#9b8cf2,transparent 68%);--d:27s;--x:-6vmax;--y:-4vmax"></div>
+  <div class="bub" style="left:-6vmax;bottom:-10vmax;width:40vmax;height:40vmax;background:radial-gradient(circle at 35% 35%,#f0a33a,transparent 68%);--d:21s;--x:5vmax;--y:-5vmax"></div>
+</div>
+<a class="home-link" href="../" title="الصفحة الرئيسية">🏠 <span>فريق بادر</span></a>
+
+
+<!-- الإعداد -->
+<section id="setup" class="screen on">
+  <div class="card" id="setupCard">
+    <img class="glogo" src="../assets/logos/hotcold.svg" alt="" width="88" height="88">
+    <div class="logo">حار بارد</div>
+    <div class="tag">دولة مخفية على الخريطة: خمّن دولة، ولونها يخبرك هل اقتربت أم ابتعدت</div>
+    <div class="sec"><b>اللاعبون <span class="seg" id="plSeg"><button data-v="1" class="sel">لاعب واحد</button><button data-v="2">لاعبان</button></span></b><div class="teams" id="teams"></div></div>
+    <div class="sec"><b>جولات الوصول إلى الدولة <span class="seg" id="trSeg"><button data-v="5">5</button><button data-v="8" class="sel">8</button><button data-v="10">10</button><button data-v="15">15</button><button data-v="0">بلا حد</button></span></b><p class="note" id="triesNote"></p></div>
+    <button class="btn-main" id="startBtn">ابدأ اللعبة</button>
+    <button class="btn-alt" id="presenterBtn">📱 دخول مقدّم المسابقة (من الجوال)</button>
+  </div>
+</section>
+
+<!-- اللعب -->
+<section id="game" class="screen">
+  <div class="top"><div class="logo">حار بارد</div></div>
+  <div class="arena">
+    <div class="pl" id="pl0"><span class="bdg">دورك</span><div class="nm"></div><div class="ck"></div><div class="cl"></div><div class="hs"></div><div class="wn"></div></div>
+    <div class="stage">
+      <div class="sq"><span id="qT" aria-live="polite"></span><div class="legend" id="legend"></div></div>
+      <div class="mapbox"><svg id="map" role="img" aria-label="خريطة العالم" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="zm"><button id="zIn" aria-label="تقريب">+</button><button id="zOut" aria-label="إبعاد">−</button><button id="zAll" aria-label="الخريطة كاملة">🌍</button></div>
+        <div class="cap"><b id="cap"></b></div></div>
+    </div>
+    <div class="pl" id="pl1"><span class="bdg">دورك</span><div class="nm"></div><div class="ck"></div><div class="cl"></div><div class="hs"></div><div class="wn"></div></div>
+  </div>
+  <div class="list" id="list"></div>
+  <div class="ctrls">
+    <button class="btn local-only" id="bUndo">↩ تراجع</button>
+    <button class="btn local-only" id="bShow">👁 كشف وإنهاء</button>
+    <button class="room-chip" id="roomChip"><span class="dot"></span><span id="roomLbl">📱 إظهار رمز الغرفة</span><b id="roomCode"></b></button>
+    <button class="btn local-only" id="endBtn">خروج</button>
+  </div>
+</section>
+
+<!-- المقدّم -->
+<section id="presenter" class="screen">
+  <div class="pwr">
+    <div class="ptop"><div class="logo">حار بارد</div><div class="room-chip" id="pChip"><span class="dot"></span><span id="pChipTxt">غير متصل</span></div></div>
+    <div class="pcard pjoin" id="pJoin">
+      <h2>مقدّم المسابقة</h2>
+      <p>اكتب رمز الغرفة الظاهر أسفل شاشة المسابقة</p>
+      <input class="pcode" id="pCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      <div class="pmsg" id="pMsg"></div>
+      <button class="btn-main" id="pGo">اتصال</button>
+      <button class="btn-alt" id="pExit">رجوع</button>
+    </div>
+    <div class="plive" id="pLive"></div>
+  </div>
+</section>
+
+<div class="modal" id="endModal">
+  <div class="mcard" id="endCard">
+    <h2 id="endT"></h2><div class="win-name" id="endName"></div>
+    <img id="endImg" alt=""><div class="info" id="endInfo"></div><div class="scoreline" id="endScore"></div>
+    <div class="mbtns"><span class="phone-only">📱 المقدّم يبدأ الجولة التالية من جواله</span><button class="btn primary local-only" id="again">دولة جديدة</button><button class="btn" id="toSetup">تغيير الإعدادات</button></div>
+  </div>
+</div>
+<div class="modal" id="joinModal">
+  <div class="mcard" style="width:min(460px,100%)">
+    <h2 style="color:var(--ink)">📱 جوال يطلب الدخول كمقدّم المسابقة</h2>
+    <p>اسمح فقط إذا كان هذا جوال المشرف — تأكد أن رمز الجهاز نفسه الظاهر على جواله:</p>
+    <div class="join-dev" id="joinDev"></div>
+    <div class="join-tag" id="joinTag">----</div>
+    <div class="mbtns"><button class="btn primary" id="joinOk">سماح</button><button class="btn" id="joinNo">رفض</button></div>
+  </div>
+</div>
+
+
+<div class="modal" id="confirmModal">
+  <div class="mcard" style="width:min(440px,100%)">
+    <h2 style="color:var(--ink)" id="cfT"></h2><p id="cfP"></p>
+    <div class="mbtns"><button class="btn primary" id="cfYes">نعم</button><button class="btn" id="cfNo">إلغاء</button></div>
+  </div>
+</div>
+
+
+<canvas id="confetti"></canvas>
+<script src="../duel/data.js?v=00c1c750"></script>
+<script src="geo.js?v=1b4d1bcd"></script>
+<script src="../assets/pray.js?v=6ba9b31e"></script>
+<script src="game.js?v=cd255710"></script>
+</body>
+</html>

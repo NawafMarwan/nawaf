@@ -1,13 +1,15 @@
 (() => {
 'use strict';
 /* حار بارد: دولة مخفية، وكل تخمين يتلوّن حسب قرب حدوده منها.
-   الدول هي نفسها دول قسم «خرائط الدول» في وجهًا لوجه (الاسم والصورة والمعلومة من duel/data.js)، وأشكالها ومسافاتها في geo.js */
+   100 دولة: أسماؤها ومعلوماتها من duel/data.js (قسما خرائط الدول وأعلام الدول)، وأشكالها ومسافاتها في geo.js */
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TCOL = ['#2b6fe8','#d9364a'], G = window.HOTGEO;
-const LAND = (() => { const m = {}; for (const x of window.DUEL.find(c => c.id === 'maps').items) m[(x.f.match(/g\d\d/) || [])[0]] = x;
-  return G.c.map((g, i) => m[g.k] && { i, a:m[g.k].a, info:m[g.k].i, f:'../duel/' + m[g.k].f }); })();
+const NICK = { gb:'بريطانيا', cd:'الكونغو الديمقراطية' };   // أسماء أقصر لتناسب الأزرار
+const LAND = (() => { const m = {}; for (const id of ['maps','flags']) for (const x of window.DUEL.find(c => c.id === id).items) m[(x.f.match(/(g\d\d|f-\w\w)\./) || [])[1]] = x;
+  return G.c.map((g, i) => { const old = /^g\d\d$/.test(g.k), x = m[old ? g.k : 'f-' + g.k]; return x && { i, a:NICK[g.k] || x.a, info:x.i, f:old ? '../duel/' + x.f : `img/${g.k}.webp` }; }); })();
 const ORDER = LAND.filter(Boolean).slice().sort((a, b) => a.a.localeCompare(b.a, 'ar')).map(x => x.i);
+const REGS = [['g','الخليج والشام'],['f','أفريقيا'],['a','آسيا'],['e','أوروبا'],['m','الأمريكتان وأستراليا']];
 /* الحرارة حسب أقصر مسافة بين الحدود (كم) */
 const HEAT = [ { max:60, t:'تحترق', e:'🔥', c:'#dc1f30', ink:'#fff', s:'جارتها أو تكاد تلامسها' }, { max:800, t:'ساخنة', e:'🌶️', c:'#f97316', ink:'#2a1200', s:'قريبة جدًا' }, { max:2200, t:'دافئة', e:'☀️', c:'#fbbf24', ink:'#2a1a00', s:'اقتربتم' },
   { max:4500, t:'باردة', e:'💧', c:'#7dd3fc', ink:'#06283b', s:'ما زالت بعيدة' }, { max:Infinity, t:'متجمدة', e:'❄️', c:'#2f6fe0', ink:'#fff', s:'بعيدة جدًا' } ], HIT = { t:'وصلت', e:'✅', c:'#15803d', ink:'#fff' };
@@ -110,7 +112,7 @@ function fly(t){ cancelAnimationFrame(raf); if (moving) commit(); sizes(Math.min
   (function f(n){ const k = Math.min(1, Math.max(0, (n - t0)/D)), e = 1 - (1-k)**3; setV({ x:a.x+(t.x-a.x)*e, y:a.y+(t.y-a.y)*e, w:a.w+(t.w-a.w)*e }); if (k < 1) raf = requestAnimationFrame(f); else commit(); })(t0); }
 /* البعيدة تُعرض على خريطة العالم، والقريبة نقرّب عليها */
 function look(i){ if (i === null || i === undefined){ lab.textContent = ''; lab.dataset.i = ''; return fly({ x:0, y:0, w:G.w }); }
-  const c = G.c[i], k = HEAT.indexOf(heatOf(i)), w = k < 0 ? Math.max(260, c.s*2.4) : k < 2 ? Math.max(380, c.s*2.4) : k === 2 ? 760 : G.w, h = w*G.h/G.w;
+  const c = G.c[i], k = HEAT.indexOf(heatOf(i)), w = k < 0 ? Math.max(260, c.s*2) : k < 2 ? Math.max(400, c.s*2) : k === 2 ? Math.max(800, c.s*1.6) : G.w, h = w*G.h/G.w;
   lab.textContent = LAND[i].a; lab.dataset.i = i; lab.setAttribute('x', c.x); fly({ x:c.x - w/2, y:c.y - h/2, w }); }
 const zoom = (f, cx = V.x + V.w/2, cy = V.y + V.h/2) => { cancelAnimationFrame(raf); const w = Math.min(G.w, Math.max(110, V.w*f)), k = w/V.w; setV({ x:cx - (cx - V.x)*k, y:cy - (cy - V.y)*k, w }); };
 $('#zIn').onclick = () => zoom(.7); $('#zOut').onclick = () => zoom(1.43); $('#zAll').onclick = () => fly({ x:0, y:0, w:G.w });
@@ -144,7 +146,7 @@ function tap(x, y){
   /* الدول الصغيرة (ذات النقطة) تُقبل بالضغط قريبًا منها، وإن تلاصقت نقاطها نقرّب الخريطة أولًا ليضغط المقدّم الصحيحة */
   const e = document.elementFromPoint(x, y), hit = e && e.matches('#map .c') ? +e.dataset.i : -1;
   const near = ORDER.filter(i => G.c[i].s < 30).map(i => { const [bx, by] = pos(i); return [Math.hypot(bx - x, by - y), i]; }).sort((a, b) => a[0] - b[0]);
-  if (near[0][0] < 14 && near[1][0] < 26 && V.w > 200){ const [cx, cy] = at(x, y), w = 120; choose(-1); return fly({ x:cx - w/2, y:cy - w*G.h/G.w/2, w }); }
+  if (near[0][0] < 14 && near[1][0] < 26 && V.w > 200 || hit >= 0 && V.w > 200 && G.c[hit].s*unit(V.w) < 24){ const [cx, cy] = at(x, y), w = Math.max(120, V.w*.25); choose(-1); return fly({ x:cx - w/2, y:cy - w*G.h/G.w/2, w }); }
   const i = hit >= 0 && G.c[hit].s < SMALL ? hit : near[0][0] < (hit >= 0 ? 7 : 14) && G.c[near[0][1]].s < SMALL ? near[0][1] : hit;
   choose(i >= 0 && !S.g.some(g => g.i === i) ? i : -1);
 }
@@ -287,12 +289,12 @@ function pConnect(){
 function pStop(msg){ P.want = false; clearInterval(P.hb); clearTimeout(P.to); P.st = null; $('#pLive').classList.remove('on'); $('#pJoin').style.display = ''; pChip('err','غير متصل'); pMsg(msg); }
 const pSend = (k, x) => { if (P.conn && P.conn.open) try { P.conn.send(JSON.stringify(Object.assign({k}, x||{}))); } catch(e){} };
 
-let pHtml = '', ask = -1;
+let pHtml = '', ask = -1, reg = 'g';
 function pRender(){
   const s = P.st, btn = (k, t, c, off) => `<button class="btn ${c||''}" data-k="${k}" ${off ? 'disabled' : ''}>${t}</button>`, H = k => k < 0 ? HIT : HEAT[k];
   if (ask !== s.step) ask = -1;   // تأكيد الكشف يخص هذه اللحظة فقط
   const m = new Map(s.g), last = s.g.at(-1);
-  const sel = `<select class="btn" id="pSel" aria-label="اختر الدولة المخفية بنفسك"><option value="">📋 اختر الدولة بنفسك</option>${ORDER.map(i => `<option value="${i}">${esc(LAND[i].a)}</option>`).join('')}</select>`;
+  const sel = `<select class="btn" id="pSel" aria-label="اختر الدولة المخفية بنفسك"><option value="">📋 اختر الدولة بنفسك</option>${REGS.map(([k, n]) => `<optgroup label="${n}">${ORDER.filter(i => G.c[i].r === k).map(i => `<option value="${i}">${esc(LAND[i].a)}</option>`).join('')}</optgroup>`).join('')}</select>`;
   let h = s.pray ? `<div class="pcard" style="text-align:center;font-weight:800">🕌 حان الآن وقت صلاة ${esc(s.pray)} — الرياض</div>` : '';
   h += `<div class="pvs ${s.players === 1 ? 'one' : ''}">${[0,1].slice(0, s.players).map(i => `<div class="pp ${(s.phase === 'done' ? s.win : s.turn) === i ? 'turn' : ''}" style="--tc:${TCOL[i]}"><span>${esc(s.names[i])}${s.wins[i] ? ' 🏆' + s.wins[i] : ''}</span><b>${s.left[i]}</b></div>`).join('')}</div>`;
   if (s.phase === 'idle' || !LAND[s.secret]) h += `<div class="pcard pans"><b>حدّد الدولة المخفية</b></div>${btn('new','🎲 اختيار عشوائي','primary')}<div class="psub">${sel}</div>`;
@@ -302,11 +304,12 @@ function pRender(){
     if (done) h += btn('new','🎲 دولة جديدة عشوائية','primary') + `<div class="psub">${sel}</div>` + btn('undo','↩ تراجع عن آخر تخمين');
     else h += (s.g.length ? `<div class="psub two">${btn('undo','↩ تراجع')}${btn('reveal', ask === s.step ? 'اضغط ثانية للتأكيد' : '👁 كشف وإنهاء', ask === s.step ? 'no' : '')}</div>`
         : `<div class="psub two">${btn('swap','🔄 دولة ثانية')}${sel}</div>`)
-      + `<div style="font-weight:900">اضغط الدولة التي قالها ${esc(s.names[s.turn])}:</div><div class="plist">${ORDER.map(i => { const k = m.get(i), t = k !== undefined && H(k); return `<button class="co" data-k="guess" data-i="${i}" ${t ? `disabled style="background:${t.c};color:${t.ink}"` : ''}>${t ? t.e + ' ' : ''}${esc(LAND[i].a)}</button>`; }).join('')}</div>`;
+      + `<div style="font-weight:900">اضغط الدولة التي قالها ${esc(s.names[s.turn])}:</div><div class="regs">${REGS.map(([k, n]) => `<button class="rg ${k === reg ? 'on' : ''}" data-r="${k}">${n}</button>`).join('')}</div><div class="plist" data-r="${reg}">${ORDER.filter(i => G.c[i].r === reg).map(i => { const k = m.get(i), t = k !== undefined && H(k); return `<button class="co" data-k="guess" data-i="${i}" ${t ? `disabled style="background:${t.c};color:${t.ink}"` : ''}>${t ? t.e + ' ' : ''}${esc(LAND[i].a)}</button>`; }).join('')}</div>`;
   }
-  if (h !== pHtml){ pHtml = h; const o = $('#pLive .plist'), y = o ? o.scrollTop : 0; $('#pLive').innerHTML = h; const n = $('#pLive .plist'); if (n) n.scrollTop = y; }
+  if (h !== pHtml){ pHtml = h; const o = $('#pLive .plist'), y = o && o.dataset.r === reg ? o.scrollTop : 0; $('#pLive').innerHTML = h; const n = $('#pLive .plist'); if (n) n.scrollTop = y; }
 }
-$('#pLive').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || b.disabled || !P.st) return; const k = b.dataset.k;
+$('#pLive').addEventListener('click', e => { const g = e.target.closest('[data-r].rg'); if (g){ reg = g.dataset.r; pRender(); return; }
+  const b = e.target.closest('[data-k]'); if (!b || b.disabled || !P.st) return; const k = b.dataset.k;
   if (k === 'reveal' && ask !== P.st.step){ ask = P.st.step; pRender(); return; }
   if (navigator.vibrate) navigator.vibrate(20); pSend(k, { step:P.st.step, i:b.dataset.i }); });
 $('#pLive').addEventListener('change', e => { if (e.target.id === 'pSel' && e.target.value !== '' && P.st) pSend(P.st.phase === 'play' ? 'swap' : 'new', { step:P.st.step, i:e.target.value }); });

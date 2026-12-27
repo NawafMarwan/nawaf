@@ -10,7 +10,7 @@ window.BADIR_GAMES = [
   { id:'board',  on:true,  name:'بنك الأسئلة',  grad:'linear-gradient(90deg,#5eead4,#0d9488)', desc:'تصنيفات وأسئلة من 100 إلى 1000 نقطة · 2 إلى 6 فرق · مضاعفة وحرمان' },
   { id:'whoami', on:true,  name:'من أنا',       grad:'linear-gradient(90deg,#f9a8d4,#7c3aed)', desc:'تلميحات تتكشّف واحدًا بعد الآخر · كلما خمّنت أبكر ربحت أكثر' },
   { id:'duel',   on:true,  name:'وجهًا لوجه',   grad:'linear-gradient(90deg,#60a5fa,#fb7185)', desc:'متسابقان وعدّادان وصورة · سمِّ ما تراه قبل أن ينتهي وقتك · 7 تصنيفات تعليمية' },
-  { id:'hotcold', on:true, name:'حار بارد',     grad:'linear-gradient(90deg,#38bdf8,#ef4444)', desc:'دولة مخفية على الخريطة · كل تخمين يخبرك هل اقتربت · لاعب أو لاعبان', isNew:true },
+  { id:'hotcold', on:true, name:'حار بارد',     grad:'linear-gradient(90deg,#38bdf8,#ef4444)', desc:'دولة مخفية من 100 دولة · كل تخمين يخبرك هل اقتربت · لاعب أو لاعبان', isNew:true },
 ];
 
 /* حماية صفحة اللعبة نفسها إذا كانت موقوفة */
